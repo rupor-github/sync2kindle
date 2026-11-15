@@ -48,6 +48,17 @@ performance and added flexibility.
 
 [Russian discussion forum](https://4pda.to/forum/index.php?showtopic=942250#)
 
+### System Requirements
+
+Available operating system and processor builds are listed on the
+[releases page](https://github.com/rupor-github/sync2kindle/releases).
+These platforms are supported to the extent supported by the Go runtime used
+to build each release. See Go's [minimum requirements](https://go.dev/wiki/MinimumRequirements)
+for operating system and hardware requirements.
+
+Go does not need to be installed to run prebuilt binaries. Full `s2k` builds on
+Linux and macOS require `libmtp`; minimal `s2km` builds do not.
+
 ### Installation
 
 Download from the [releases page](https://github.com/rupor-github/sync2kindle/releases) and unpack it in a convenient location.
