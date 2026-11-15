@@ -1,66 +1,65 @@
-#---- default configuration
-# directory with books for synchronization (path can be relative to current directory or absolute)
+# Default configuration. Change only the settings you need.
+# USB/MTP sync propagates book deletions in both directions. Preview with --dry-run.
+#
+# Local book directory. Use an absolute path or one relative to where you run s2k.
 source: .
-#---- either target directory for books on the device (always relative, proper mount will be
-#---- determined automatically, cannot contain "@") or email of your kindle device ("smtp" fields
-#---- have to be properly set in this case)
+
+# Book directory on the Kindle, relative to its storage root.
+# s2k finds the device automatically; do not include a drive letter or mount point.
+# Directory paths cannot contain "@".
+# For e-mail delivery, use your Kindle's e-mail address instead and fill in smtp below.
 target: documents/mybooks
 
-#---- directory to keep history databases for each source/target pair
+# History directory. Each connection method, device, and target has its own database.
+# Keep history between runs so s2k can recognize previously synced books.
 history: '{{ternary (joinPath (env "HOMEDRIVE") (env "HOMEPATH") ".s2k" "history") (joinPath (env "HOME") ".s2k" "history") (eq .OS "windows")}}'
 
-#---- to select particular connected device, this makes sure that only specific device will be used with this
-#---- configuration, usually not necessary - first connected supported device is selected automatically
-#---- this is ignored for e-mail delivery
+# Optional: choose one connected Kindle by its serial number.
+# If omitted, the first supported device is used. Ignored for e-mail delivery.
 # device_serial: "DEVICE_SN"
 
-#---- Source files with following extensions are books to synchronize
+# File extensions to treat as books, including the dot. Letter case must match.
+# For e-mail delivery, choose supported formats, for example [.epub, .pdf].
 book_extensions: [.mobi, .azw3, .azw8, .kfx, .pdf]
 
-#---- Recognize thumbnails with following extensions (used when looking for thumbnails on target device)
+# File extensions to recognize as cover thumbnails on the Kindle.
 thumb_extensions: [.jpg]
 
-#---- When e-book is processed (not a personal document, aka PDOC) thumbnails are extracted and synchronized
-#---- ignored if thumbnails are not accessible on device or if e-mail delivery is requested
+# Cover extraction applies to supported ebooks (EBOK), not personal documents (PDOC).
+# Thumbnails are copied only if the device's thumbnail directory is accessible.
+# Ignored for e-mail delivery.
 thumbnails:
-  #---- when thumbnail is prepared it will be scaled to following dimensions
+  # Cover image dimensions in pixels.
   width: 330
   height: 470
 
-#---- only used for e-mail delivery
+# Used only for e-mail delivery. Replace these examples with your provider's settings.
+# Keep this file private if it contains a password.
 smtp:
-  # from: "sender address authorized by your Amazon account"
+  # from: "sender address approved in your Amazon account"
   server: smtp.gmail.com
   port: 587
-  # user: "smtp server user"
-  # password: "smtp server password"
+  # user: "your SMTP login"
+  # password: "your SMTP password or app password"
 
 logging:
-  #---- controls terminal (stdout, stderr) output
+  # Messages shown in the terminal.
   console:
-    #---- logging level
-    #---- "none"   - suppress all console logging
-    #---- "normal" - messages INFO level and higher are outputted
-    #---- "debug"  - all log messages are outputted
+    # none: no messages; normal: progress, warnings, and errors; debug: all details.
     level: normal
-  #---- controls logging to a file (could duplicate CONSOLE messages)
+  # Messages saved to a file, including any also shown in the terminal.
   file:
-    #---- path to the log file, could be relative to current working directory
+    # Relative paths start from the directory where you run s2k.
     destination: sync2kindle.log
-    #---- logging level
-    #---- "none"   - suppress file logging
-    #---- "normal" - messages INFO level and higher are printed
-    #---- "debug"  - all log output is printed
+    # Same levels as console output: none, normal, or debug.
     level: debug
-    #---- how to handle output file during consecutive program runs
-    #---- "append"    - keep all old log messages, append new ones at the end
-    #---- "overwrite" - keep only messages from the last run, log is overwritten
-    #mode: append
+    # append: keep previous runs; overwrite: keep only the latest run.
     mode: overwrite
 
-#---- when program runs with "debug" option report file is produced at the specified destination
-#---- it contains full debug log and other artifacts to help with troubleshooting
+# --debug creates a ZIP report with logs and other diagnostic files.
+# Debug mode is not a dry run. Review the report for private data before sharing.
+# For mail, debug mode saves messages instead of sending them, but can still update history.
 reporting:
-  #---- could be relative to current working directory.
+  # Relative paths start from the directory where you run s2k.
   destination: sync2kindle-report.zip
-  # vim: set filetype=yaml:
+# vim: set filetype=yaml:

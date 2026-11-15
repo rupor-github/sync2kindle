@@ -1,4 +1,4 @@
-# S2K User Guide
+# sync2kindle user guide
 
 ## Table of Contents
 
@@ -6,111 +6,192 @@
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Basic Usage](#basic-usage)
-- [Synchronization Algorithm](#synchronization-algorithm)
+- [How synchronization works](#how-synchronization-works)
 - [History](#history)
 - [Configuration](#configuration)
 - [E-mail Delivery](#e-mail-delivery)
-- [Thumbnails and Supplemental Artifacts](#thumbnails-and-supplemental-artifacts)
+- [Covers and page numbers](#covers-and-page-numbers)
 - [Troubleshooting](#troubleshooting)
 
 ## Introduction
 
-**sync2kindle** (`s2k`) is a CLI tool for bidirectional synchronization of ebook files between a local directory and Amazon Kindle devices. It was designed for a single use case: run one command from the terminal to keep a local book collection and a Kindle device in sync, with no UI or extra complexity.
+**sync2kindle** (`s2k`) keeps books in a local directory and on your Kindle in sync.
+You run it from a terminal whenever you want to send new books or synchronize
+changes. It can also send books through Amazon's Send to Kindle e-mail service.
+
+**USB and MTP sync can delete books on either side.** If you delete a previously
+synced book from the Kindle, the next sync deletes the local copy. Deleting a
+local book removes the device copy too. Keep backups and preview changes with
+`--dry-run`, especially when using a new configuration.
 
 ### Supported Connection Methods
 
-- **MTP** - Media Transfer Protocol for newer Kindle devices (Scribe, Paperwhite 12, Colorsoft)
-- **USB** - USB Mass Storage mount for older Kindle devices (Kindle 3/4, Paperwhite 2, Paperwhite 10, Voyage)
-- **E-mail** - Amazon's Send-to-Kindle email delivery service (device agnostic)
+Both `mtp` and `usb` use a USB cable. Choose the command based on how your Kindle
+appears on your computer:
+
+- **`mtp`:** For Kindles that use Media Transfer Protocol (MTP), including recent
+  Scribe models, Paperwhite 12th generation, and Colorsoft.
+- **`usb`:** For Kindles that appear as a mounted drive, including Kindle 3/4,
+  Paperwhite 2, Paperwhite 10th generation, and Voyage.
+- **`mail`:** For wireless delivery through Amazon's Send to Kindle e-mail service.
+  This sends books but cannot read or remove device content.
 
 ### Key Features
 
-- Bidirectional sync: new local books are sent to device, books deleted on device are removed locally
-- Per-device, per-target history tracking via SQLite databases
-- Automatic thumbnail extraction and synchronization for ebook-type books (.mobi, .azw3, .kfx)
-- Supplemental artifact handling (`.apnx` page indexes, `.sdr` directories)
-- Directory structure preservation on the device
-- Dry-run mode for previewing changes
-- Debug reporting for troubleshooting
-- Flexible configuration via YAML files
-- Support for multiple devices and target directories from the same local source
+- Send new and updated books, and synchronize deletions over USB or MTP.
+- Preserve your author and genre subdirectories on the device.
+- Copy cover thumbnails and page indexes where supported.
+- Preview changes before applying them.
+- Keep separate histories for multiple devices and target directories.
+- Save settings in a YAML configuration file.
+- Create a diagnostic report when something goes wrong.
 
 ### Supported Book Formats (USB/MTP)
 
-- `.mobi` - Mobipocket format
-- `.azw3` - Kindle Format 8
-- `.kfx` - Kindle Format X
-- `.pdf` - Portable Document Format
+The default configuration recognizes:
+
+- `.mobi` — Mobipocket books
+- `.azw3` — Kindle Format 8 books
+- `.azw8`, `.kfx` — KFX books
+- `.pdf` — PDF documents
+
+Files are copied as they are; s2k does not convert them. The Kindle must support
+the book's format.
 
 ### Supported Formats (E-mail Delivery)
 
-Amazon's Send-to-Kindle service accepts: `.doc`, `.docx`, `.html`, `.htm`, `.rtf`, `.txt`, `.jpeg`, `.jpg`, `.gif`, `.png`, `.bmp`, `.pdf`, `.epub`
+s2k allows these extensions for e-mail delivery:
+`.doc`, `.docx`, `.html`, `.htm`, `.rtf`, `.txt`, `.jpeg`, `.jpg`, `.gif`, `.png`,
+`.bmp`, `.pdf`, and `.epub`.
+
+Amazon's current format and delivery limits still apply. Set `book_extensions`
+to the formats you want to send; the default list is intended for USB/MTP and
+does not include EPUB. See [E-mail delivery](#e-mail-delivery) for a working example.
 
 ### Supported Kindle Devices
 
-| USB VID:PID     | Device                          | Protocol |
-|-----------------|---------------------------------|----------|
-| `1949:0002`     | Kindle                          | USB      |
-| `1949:0004`     | Kindle 3/4/Paperwhite           | USB      |
-| `1949:9981`     | Kindle Scribe/Paperwhite 12/Colorsoft | MTP |
+USB synchronization has been tested with Paperwhite 2, Paperwhite 10th generation,
+and Voyage. MTP synchronization has been tested with Paperwhite 12th generation.
+See the [README](../README.md#supported-platforms-and-devices) for tested computer
+platforms.
+
+<details>
+<summary>USB identifiers recognized by s2k (for troubleshooting)</summary>
+
+These are the vendor and product IDs reported by the device, not settings you
+need to enter:
+
+| USB vendor:product ID | Device family | Command |
+|-----------------------|---------------|---------|
+| `1949:0002` | Kindle | `usb` |
+| `1949:0004` | Kindle 3/4/Paperwhite | `usb` |
+| `1949:9981` | MTP Kindle models, including Scribe/Paperwhite 12/Colorsoft | `mtp` |
+
+</details>
 
 ## Installation
 
-1. Download the latest release from the [releases page](https://github.com/rupor-github/sync2kindle/releases)
-2. Choose the archive for your platform and required functionality
-3. Unpack the archive to a convenient location
+1. Open the [releases page](https://github.com/rupor-github/sync2kindle/releases).
+2. Choose the archive for your operating system and processor.
+3. Unpack it into a convenient directory.
 
 Release archives are named after the binary they contain:
 
 - `s2k-*` archives contain the full build with `mtp`, `usb`, `mail`, `history`, and `dumpconfig` commands.
 - `s2km-*` archives contain the minimal build with only `mail`, `history`, and `dumpconfig` commands.
 
-Use `s2k` on supported Windows, Linux, and macOS systems when direct USB/MTP device synchronization is needed. Use `s2km` when you only need e-mail delivery or want a portable no-CGO build for a platform where USB/MTP drivers are not available in this project.
+Choose `s2k` if you want to sync over a USB cable. Either build can send e-mail.
+In e-mail, history, and configuration examples below, you can replace `s2k` with
+`s2km` if you use the minimal build.
 
-**Platform Notes:**
+Go does not need to be installed. See [System Requirements](../README.md#system-requirements)
+for operating system and hardware requirements.
 
-- **Windows x64** - No additional dependencies required (uses COM/WPD for MTP)
-- **Linux x64** - Requires `libmtp` installed on the system (uses CGO)
-- **macOS x64/arm64** - Requires `libmtp` installed on the system for MTP; USB uses native Disk Arbitration and IOKit APIs
-- **Minimal builds** - Do not require CGO or `libmtp`, but do not include `mtp` or `usb` commands
+**Additional software:**
+
+- **Windows:** No additional libraries are needed.
+- **Linux, full build:** Install `libmtp` using your distribution's package manager.
+- **macOS, full build:** Install `libmtp`, for example with `brew install libmtp`.
+- **Minimal build:** No `libmtp` is needed, but USB and MTP commands are not included.
+
+The examples assume the executable is on your `PATH`, so you can run it as `s2k`
+from any directory. Otherwise, use its full path. To run it from the directory
+where you unpacked it, use `./s2k` on Linux/macOS or `.\s2k.exe` in Windows
+PowerShell. On Linux/macOS, use `chmod +x s2k` if it is not executable.
 
 ## Quick Start
 
+Start with a small directory of books and keep a separate backup. With no
+configuration file, s2k reads books from the current directory and uses
+`documents/mybooks` on the Kindle.
+
 ### Sync books to a Kindle via MTP (newer devices)
 
-Connect your Kindle via USB and run:
+Connect the Kindle with a USB cable. Open a terminal in your book directory and
+preview the changes:
 
-```bash
-s2k mtp
-```
-
-This synchronizes books from the current directory to `documents/mybooks` on the device using default settings.
-
-### Sync books to a Kindle via USB (older devices)
-
-```bash
-s2k usb
-```
-
-### Send books via e-mail
-
-```bash
-s2k -c kindle-mail.yaml mail
-```
-
-Requires a configuration file with SMTP settings and a target Kindle email address.
-
-### Preview changes without modifying anything
-
-```bash
+```sh
 s2k mtp --dry-run
 ```
 
-### Dump default configuration to a file
+Read the planned actions. If they look right, run the same command without
+`--dry-run`:
 
-```bash
+```sh
+s2k mtp
+```
+
+### Sync books to a Kindle via USB (older devices)
+
+Connect the Kindle and wait until your computer mounts it as a drive. In your
+book directory, preview the changes before applying them:
+
+```sh
+s2k usb --dry-run
+```
+
+If the planned changes look right, apply them:
+
+```sh
+s2k usb
+```
+
+If you want to keep local copies of books deleted from the Kindle, add
+`--ignore-device-removals` to your sync command. Those books will be copied back
+to the device.
+
+### Send books via e-mail
+
+First create `kindle-mail.yaml` using the [e-mail setup example](#setup). Then:
+
+```sh
+s2k -c kindle-mail.yaml mail --dry-run
+```
+
+After reviewing the book list, send the books:
+
+```sh
+s2k -c kindle-mail.yaml mail
+```
+
+The preview does not send messages or test your SMTP login.
+
+### Create a configuration file
+
+```sh
 s2k dumpconfig myconfig.yaml
 ```
+
+Edit `source` and `target` in that file, then use it:
+
+```sh
+s2k -c myconfig.yaml mtp --dry-run
+```
+
+For USB/MTP, `--dry-run` does not copy or delete books or record a sync step.
+It can still write logs, create a new history database, and prepare temporary
+files. It is a preview of book changes, not a guarantee that nothing is written
+to your computer.
 
 ## Basic Usage
 
@@ -122,18 +203,23 @@ s2k [global options] command [command options]
 
 ### Global Options
 
-- `--config FILE, -c FILE` - Load configuration from YAML file
-- `--debug, -d` - Enable debug mode, produces diagnostic report archive
-- `--version, -v` - Print version information
-- `--help, -h` - Show help
+- `--config FILE, -c FILE` - Read settings from a YAML file.
+- `--debug, -d` - Create a diagnostic report. This is not a dry run; see [debug mode](#enable-debug-mode).
+- `--version, -v` - Print version information.
+- `--help, -h` - Show help.
 
 ### Commands
 
-The full `s2k` binary includes all commands below. The minimal `s2km` binary includes only `mail`, `history`, and `dumpconfig`.
+The full `s2k` binary includes all commands below. The minimal `s2km` binary
+includes only `mail`, `history`, and `dumpconfig`.
+
+Put global options such as `-c` and `--debug` before the command, and command
+options such as `--dry-run` after it. Use `s2k --help` or `s2k mtp --help` to see
+the available options.
 
 #### mtp
 
-Synchronizes books between a local source directory and a target directory on a Kindle device connected over MTP protocol.
+Synchronize a local book directory with a Kindle connected using MTP.
 
 ```
 s2k mtp [options]
@@ -141,14 +227,23 @@ s2k mtp [options]
 
 **Options:**
 
-- `--ignore-device-removals, -i` - Do not remove local books when they are deleted on the device (one-way sync)
-- `--dry-run` - Preview changes without performing any actual operations
+- `--ignore-device-removals, -i` - Keep local books deleted from the device and copy them back to it.
+- `--dry-run` - Show planned book changes without applying them.
 
-**Notes:** The Kindle device must be connected at the time of operation. The first supported MTP device found is used unless `device_serial` is specified in configuration.
+For example, to keep your local collection intact:
+
+```sh
+s2k mtp --ignore-device-removals
+```
+
+Local deletions still remove previously synced device copies.
+
+Connect your Kindle before running the command. If several supported devices
+are connected, set `device_serial` in your configuration to choose one.
 
 #### usb
 
-Synchronizes books between a local source directory and a target directory on a Kindle device mounted as USB mass storage.
+Synchronize a local book directory with a Kindle mounted as a drive.
 
 ```
 s2k usb [options]
@@ -156,15 +251,20 @@ s2k usb [options]
 
 **Options:**
 
-- `--ignore-device-removals, -i` - Do not remove local books when they are deleted on the device
-- `--dry-run` - Preview changes without performing any actual operations
-- `--unmount, -u` - Attempt to safely unmount the device storage after sync
+- `--ignore-device-removals, -i` - Keep local books deleted from the device and copy them back to it.
+- `--dry-run` - Show planned book changes without applying them.
+- `--unmount, -u` - Try to unmount or eject the Kindle after the sync. Ignored during a dry run.
 
-**Notes on `--unmount`:** Results are OS-dependent. On Windows, it may fail if buffers haven't been flushed or if something still has the device open. On Linux, it requires admin privileges and will only unmount after the filesystem ceases to be busy. On macOS, USB unmount uses native Disk Arbitration APIs. On Linux, you can use `eject` or `udisksctl` commands instead.
+Wait until the Kindle is mounted before running the command.
+
+Unmounting depends on your operating system and may fail if another application
+is using the Kindle. Linux requires administrator privileges for `--unmount`;
+you can use your desktop's eject action, `eject`, or `udisksctl` instead.
+Confirm that the device is safe to disconnect before unplugging it.
 
 #### mail
 
-Synchronizes books between a local source directory and a Kindle device using Amazon's Send-to-Kindle email service.
+Send new or updated local books through Amazon's Send to Kindle e-mail service.
 
 ```
 s2k mail [options]
@@ -172,103 +272,100 @@ s2k mail [options]
 
 **Options:**
 
-- `--dry-run` - Preview changes without sending any emails
+- `--dry-run` - Show which books would be sent, without sending messages or recording a sync step.
 
-**Notes:** Since there is no way to access device content via email, all decisions are based on local files and history only. Books removed on the device will not be detected. Proper SMTP configuration is required, including an authorized sender email address (configured in your Amazon account settings).
+This command cannot inspect the Kindle or delete books from it. It uses local
+files and history to decide what to send. You need SMTP settings and an approved
+sender address; see [E-mail delivery](#e-mail-delivery).
 
-#### history
+**Do not use `--debug` to test delivery.** In debug mode, messages are saved in the
+report instead of sent, but the run can still update history. See
+[debug mode](#enable-debug-mode) before using it with `mail`.
 
-Reports on local history databases. When invoked without a subcommand, lists basic details for each database.
+#### history command
+
+Inspect saved sync history without synchronizing books. Running `s2k history`
+is the same as running `s2k history list`.
 
 ```
 s2k history
 s2k history <subcommand> [options]
 ```
 
-Each history database is identified by a short hex ID (the first 8 characters of the SHA256 filename). Use `history list` to discover these IDs, then pass them to other subcommands with the `--db` flag to narrow the scope to a single database.
+Run `history list` to find the short ID for a database. Every other history
+subcommand accepts `--db ID` to filter by the start of a database filename.
+Without a filter, they inspect all history databases.
 
 ##### history list
 
-Lists basic details for each history database: short ID, path, last step number, and identifiers (device, target, protocol).
+Show each database's ID, file path, last sync step, device, target, and connection
+method. A **step** is a saved record of a sync run.
 
-```bash
+```sh
 s2k history list
 ```
 
 ##### history steps
 
-Lists all sync steps with timestamps, source/destination paths, and object counts.
+Show saved steps, including when they ran, the source and target paths, and the
+number of files and directories recorded.
 
-```bash
+```sh
 s2k history steps
 s2k history steps --db a1b2c3d4
 ```
 
-**Options:**
-
-- `--db ID` - Filter by database ID prefix (any length)
-
 ##### history objects
 
-Lists all objects in the latest (or specified) sync step, showing path, size, modification time, and content hash.
+Show the files and directories recorded in a step, including their paths,
+sizes, modification times, and content hashes.
 
-```bash
+```sh
 s2k history objects
 s2k history objects --db a1b2c3d4 --step 3
 ```
 
-**Options:**
-
-- `--db ID` - Filter by database ID prefix (any length)
-- `--step N, -s N` - Step number to inspect (default: latest)
+Use `--step N` (or `-s N`) to choose a step. If omitted, the latest step is shown.
 
 ##### history diff
 
-Shows changes (added, removed, changed files) between two sync steps. Defaults to comparing the last two steps.
+Show files added, removed, or changed between two steps. By default, compare
+the last two steps.
 
-```bash
+```sh
 s2k history diff
 s2k history diff --db a1b2c3d4 --from 2 --to 5
 ```
 
-**Options:**
-
-- `--db ID` - Filter by database ID prefix (any length)
-- `--from N` - Starting step number
-- `--to N` - Ending step number
-
-If neither `--from` nor `--to` is specified, the last two steps are compared. If only `--to` is given, it is compared against its predecessor. If only `--from` is given, it is compared against the latest step.
+- `--from N` chooses the starting step. If used alone, compare it with the latest step.
+- `--to N` chooses the ending step. If used alone, compare it with the preceding step.
 
 ##### history stats
 
-Shows aggregate statistics for the latest (or specified) step: file and directory counts, total size, date range, breakdown by file extension, and thumbnail counts.
+Summarize a step: file and directory counts, total size, date range, file formats,
+and thumbnail counts.
 
-```bash
+```sh
 s2k history stats
 s2k history stats --db a1b2c3d4 --step 3
 ```
 
-**Options:**
-
-- `--db ID` - Filter by database ID prefix (any length)
-- `--step N, -s N` - Step number to inspect (default: latest)
+Use `--step N` (or `-s N`) to choose a step. If omitted, the latest step is shown.
 
 ##### history orphans
 
-Identifies history databases that may be stale or no longer needed. A database is flagged as possibly orphaned when the last sync source directory no longer exists or the last sync was more than 180 days ago.
+Find databases that may no longer be needed. A database is flagged if it has no
+recorded steps, its last source directory is missing, or its last sync was more
+than 180 days ago. This command only reports; it does not delete databases.
 
-```bash
+```sh
 s2k history orphans
 s2k history orphans --db a1b2c3d4
 ```
 
-**Options:**
-
-- `--db ID` - Filter by database ID prefix (any length)
-
 #### dumpconfig
 
-Dumps either default or active configuration in YAML format.
+Write the default settings, or the settings a command would actually use, as YAML.
 
 ```
 s2k dumpconfig [options] [DESTINATION]
@@ -276,164 +373,151 @@ s2k dumpconfig [options] [DESTINATION]
 
 **Options:**
 
-- `--dry-run` - Output the active configuration that would be used in actual operations (including values merged from `--config` file)
+- `--dry-run` - Output the active settings: built-in defaults with your `--config` overrides applied.
 
 **Arguments:**
 
-- `DESTINATION` - File to write configuration to. If absent, outputs to STDOUT.
+- `DESTINATION` - File to write. If omitted, print to the terminal. An existing file is overwritten.
 
-Without `--dry-run`, produces default configuration values. With `--dry-run`, produces the merged active configuration.
+Here `--dry-run` chooses which settings to show; it does not prevent writing the
+destination file. Without it, the output is the commented default configuration
+template. With it, the output is the active configuration, with passwords hidden.
+Do not replace your working configuration with this output without restoring its
+password.
 
-### Examples
+## How synchronization works
 
-**Sync with a custom configuration:**
-```bash
-s2k -c kindle-pw12.yaml mtp
-```
+s2k compares your local books, the books on the Kindle, and the saved history.
+History tells it whether a missing book is new on one side or was deleted from
+the other.
 
-**Preview what would happen:**
-```bash
-s2k -c myconfig.yaml mtp --dry-run
-```
+For USB and MTP, the usual results are:
 
-**One-way sync (local to device only):**
-```bash
-s2k mtp --ignore-device-removals
-```
-
-**Sync via USB and safely unmount:**
-```bash
-s2k usb --unmount
-```
-
-**Debug mode for troubleshooting:**
-```bash
-s2k -d mtp
-```
-Creates `sync2kindle-report.zip` with complete diagnostic information.
-
-**Get the active configuration (merged defaults + custom):**
-```bash
-s2k -c myconfig.yaml dumpconfig --dry-run
-```
-
-## Synchronization Algorithm
-
-The sync algorithm uses three-way comparison between **L**ocal files, **H**istory database, and **D**evice contents. Eight cases are defined:
-
-| # | L | H | D | Cause | Operation |
-|---|---|---|---|-------|-----------|
-| 1 | - | - | - | Nothing | Ignore |
-| 2 | - | - | + | Manually added to device | Ignore (leave untouched) |
-| 3 | + | - | - | New local book | Copy to device |
-| 4 | + | - | + | History error | Treat as case 3 |
-| 5 | - | + | - | Manually removed from both | Ignore |
-| 6 | - | + | + | Removed locally | Remove from device |
-| 7 | + | + | - | Removed from device | Remove locally |
-| 8 | + | + | + | In sync | Ignore (but check for changes) |
-
-Where `+` means the book exists and `-` means it does not.
+| What changed | What the next sync does |
+|--------------|-------------------------|
+| You added a local book | Copy it to the Kindle. |
+| You changed a local book | Replace the device copy. |
+| You deleted a previously synced local book | Delete the device copy. |
+| You deleted a previously synced book from the Kindle | Delete the local copy, unless `--ignore-device-removals` is set. |
+| A book exists only on the Kindle and is not in history | Leave it alone. |
+| A previously synced book is missing from both sides | No file action is needed. |
+| A previously synced book is present on both sides and unchanged locally | Leave it alone. |
 
 ### Key Behaviors
 
-- **Case 3** (new books): New or updated books are copied to the device. Directory structure is recreated on the device relative to the target path.
-- **Case 6** (removed locally): When you delete a book from your local directory, it will be removed from the device on the next sync.
-- **Case 7** (removed from device): When you delete a book from the Kindle (e.g., after finishing it), it will be removed locally on the next sync. Use `--ignore-device-removals` to prevent this.
-- **Case 8** (in sync): Books present everywhere are checked for content changes using SHA256 hashes. If a book has been modified locally, it is re-sent to the device.
-- **Case 2** (manually added to device): Books added to the device outside of s2k are left untouched.
+- **Your folder structure is preserved.** For example, `Author/Book.azw3` in your
+  source becomes `documents/mybooks/Author/Book.azw3` with the default target.
+- **Local content changes are detected.** s2k compares local file hashes with
+  history, not just file dates. It does not copy device-only books or changes
+  made to device copies back to your computer.
+- **A matching path can be overwritten.** If a local book is new to history but
+  a file already exists at its device path, s2k replaces it with the local copy.
+  Use a dedicated target directory and preview your first sync.
+- **An empty source is not a command to erase the Kindle.** If no matching local
+  books are found, s2k stops with an error rather than deleting the whole target.
 
-### Supplemental Artifacts
+E-mail delivery works differently: it sends new or changed local books, based on
+history, but cannot check or delete device copies.
 
-When a book is synced, s2k also handles:
-- **Page index files** (`.apnx`) - Located either alongside the book or in a `.sdr` subdirectory
-- **Sidecar directories** (`.sdr`) - Kindle-generated data directories for books
+### Companion files
 
-When a book is removed, its supplemental artifacts are cleaned up as well. Empty parent directories are removed recursively.
+s2k also copies matching page index files (`.apnx`) and supported cover
+thumbnails. When removing a book, it removes those associated files where found.
+It can also remove local parent directories left empty by the deletion.
+
+It does not synchronize all Kindle-generated data, such as reading progress
+and annotations. See [Covers and page numbers](#covers-and-page-numbers) for details.
 
 ### History Database
 
-Each unique combination of protocol, device, and target directory gets its own SQLite history database. History files are stored in the configured `history` directory (default: `~/.s2k/history`). The filename is a SHA256 hash derived from the protocol, device identifier, and target path.
+Each connection method, device, and target directory has its own history file,
+stored in the `history` directory. The default is `.s2k/history` inside your home
+directory. These are SQLite databases, but you do not need database software to
+use them.
 
-This design allows you to:
-- Sync the same local directory to multiple devices
-- Sync different target directories on the same device at different intervals
-- Maintain independent histories that don't interfere with each other
+For e-mail delivery, the sender and recipient addresses identify the history
+instead of a physical device and directory.
+
+Keep using the same source directory for a given device and target. Changing
+`source` does not create a separate history: books missing from the new source
+can be treated as local deletions. Preview any such change with `--dry-run`.
 
 ## History
 
-The `history` command and its subcommands allow you to inspect and diagnose the sync history databases without performing any sync operations.
+Use the `history` commands to inspect past syncs without changing books.
+For the full command reference, see [`history`](#history-command).
 
-### Database Identification
+### Choosing a history database
 
-Each history database file is named after a SHA256 hash derived from the device identifier, target path, and protocol. Since these names are not human-friendly, the `list` subcommand shows a short 8-character hex prefix for each database. You can use any prefix of any length with the `--db` flag to select a specific database (similar to how git allows abbreviated commit hashes).
+History filenames are long identifiers derived from the connection method,
+device, and target. `s2k history list` shows a shorter, eight-character ID for
+each one.
+
+Use `--db ID` to filter by the start of a database filename. A short filter can
+match more than one database; use a longer prefix if needed.
 
 ### Typical Workflow
 
-1. Run `s2k history list` to see all databases and their short IDs
-2. Use `s2k history steps --db <id>` to see the sync timeline for a database
-3. Use `s2k history diff --db <id>` to see what changed in the last sync
-4. Use `s2k history stats --db <id>` to get a summary of stored content
-5. Use `s2k history orphans` to find databases that may no longer be needed
+1. Run `s2k history list` and find the database for your device and target.
+2. Run `s2k history steps --db a1b2c3d4` to see its saved steps.
+3. Run `s2k history diff --db a1b2c3d4` to compare the last two steps.
+4. Run `s2k history stats --db a1b2c3d4` for a summary of the latest step.
+
+Replace `a1b2c3d4` with the ID from the first command. If you use a custom history
+directory, include the same `-c` configuration option you use for syncing.
+
+`s2k history orphans` can help find old or unused databases. Do not delete history
+casually: without it, s2k cannot recognize past device deletions and may copy
+local books back to the Kindle.
 
 ## Configuration
 
 ### Configuration File Structure
 
-Configuration files use YAML format. Here is a minimal example:
+Configuration files use YAML: a text format with a setting name and value on
+each line. You only need to include settings you want to change. For example,
+save this as `fiction.yaml`:
 
 ```yaml
 source: /home/user/Books/Kindle
 target: documents/fiction
 ```
 
-And a more complete example:
+Replace the source path with your book directory, then preview a sync:
 
-```yaml
-# Local directory with books
-source: /home/user/Books/Kindle
-
-# Target path on the device (relative to device root)
-target: documents/fiction
-
-# Where to store history databases
-history: /home/user/.s2k/history
-
-# Only sync specific device
-# device_serial: "G000AB1234567890"
-
-# Book file extensions to synchronize
-book_extensions: [.mobi, .azw3, .kfx, .pdf]
-
-# Thumbnail extensions to recognize on device
-thumb_extensions: [.jpg]
-
-# Thumbnail dimensions for cover extraction
-thumbnails:
-  width: 330
-  height: 470
-
-logging:
-  console:
-    level: normal
-  file:
-    destination: sync2kindle.log
-    level: debug
-    mode: overwrite
+```sh
+s2k -c fiction.yaml mtp --dry-run
 ```
+
+On Windows, a source path can look like `C:/Users/YourName/Books/Kindle`.
+Forward slashes avoid YAML's special handling of backslashes in double quotes.
+Relative paths are resolved from the directory where you run s2k, not from the
+configuration file's directory.
 
 ### Configuration Options
 
 #### Core Settings
 
-- **`source`** - Local directory containing books to synchronize. Can be relative to the current working directory or absolute. Default: `.` (current directory)
-- **`target`** - Either a path on the device for books (always relative, cannot contain `@`) or an email address for Kindle email delivery. Default: `documents/mybooks`
-- **`history`** - Directory to store per-device SQLite history databases. Default: `~/.s2k/history`
-- **`device_serial`** - Optional serial number to target a specific connected device. When set, only this device will be used with this configuration. Ignored for email delivery. If not set, the first connected supported device is selected automatically.
+- **`source`:** Your local book directory. It must exist. The default, `.`, means
+  the directory where you run s2k. Subdirectories are included.
+- **`target`:** For USB/MTP, a path relative to the Kindle's storage root, such as
+  `documents/fiction`. Do not include a drive letter, mount point, or `@`.
+  Default: `documents/mybooks`. For e-mail, use the Kindle's e-mail address instead.
+- **`history`:** Where to keep history databases. Default: `.s2k/history` inside
+  your home directory.
+- **`device_serial`:** Choose a particular connected Kindle by its serial number.
+  If omitted, s2k selects the first supported device it finds. Ignored for e-mail.
 
 #### Book and Thumbnail Extensions
 
-- **`book_extensions`** - File extensions recognized as books. Default: `[.mobi, .azw3, .kfx, .pdf]`
-- **`thumb_extensions`** - File extensions recognized as thumbnails on the device. Default: `[.jpg]`
+- **`book_extensions`:** Which files to treat as books.
+  Default: `[.mobi, .azw3, .azw8, .kfx, .pdf]`.
+- **`thumb_extensions`:** Which files to recognize as device thumbnails.
+  Default: `[.jpg]`.
+
+Include the leading dot and match the letter case of your filenames. Setting
+an extension does not convert the file or add support for it on the Kindle.
+For e-mail, choose from the [allowed formats](#supported-formats-e-mail-delivery).
 
 #### Thumbnail Settings
 
@@ -443,24 +527,25 @@ thumbnails:
   height: 470
 ```
 
-When an ebook (EBOK type, not personal document/PDOC) is processed, cover thumbnails are extracted from `.mobi`, `.azw3`, and `.kfx` files, resized to the configured dimensions, and copied to the device's `system/thumbnails` directory. Ignored when thumbnails are not accessible on the device or when using email delivery.
+These dimensions, in pixels, control the cover images s2k prepares. Extraction
+is supported for `.mobi`, `.azw3`, and `.kfx` books marked as ebooks (`EBOK`), not
+personal documents (`PDOC`). Thumbnails are copied only when the device's
+thumbnail directory is accessible. E-mail delivery does not use this setting.
 
 #### SMTP Settings (E-mail Delivery)
 
-```yaml
-smtp:
-  from: "your.email@gmail.com"
-  server: smtp.gmail.com
-  port: 587
-  user: "your.email@gmail.com"
-  password: "your-app-password"
-```
+SMTP is the service s2k uses to send e-mail through your mail provider.
+These settings are under `smtp:`:
 
-- **`from`** - Sender email address, must be authorized in your Amazon account settings
-- **`server`** - SMTP server hostname. Default: `smtp.gmail.com`
-- **`port`** - SMTP server port. Default: `587`
-- **`user`** - SMTP authentication username
-- **`password`** - SMTP authentication password (redacted in logs and config dumps)
+- **`from`:** Your sender address. It must be approved in your Amazon account.
+- **`server`:** Your provider's SMTP server. Default: `smtp.gmail.com`.
+- **`port`:** The SMTP port. Default: `587`.
+- **`user`:** Your SMTP login name, often your e-mail address.
+- **`password`:** Your SMTP password or app password. Hidden in logs and
+  configuration dumps.
+
+See the [complete e-mail example](#setup) below. Keep configuration files with
+passwords private.
 
 #### Logging Configuration
 
@@ -474,16 +559,19 @@ logging:
     mode: overwrite
 ```
 
-**Console levels:**
-- `none` - Suppress all console logging
-- `normal` - INFO level and higher
-- `debug` - All log messages
+For both console and file output, `level` can be:
 
-**File levels:** Same as console (`none`, `normal`, `debug`)
+- `none` — No log messages.
+- `normal` — Progress messages, warnings, and errors.
+- `debug` — All messages, including technical details.
 
-**File modes:**
-- `append` - Keep all old log messages, append new ones
-- `overwrite` - Keep only messages from the last run
+The file `mode` can be:
+
+- `append` — Add each run's messages to the existing log.
+- `overwrite` — Replace the previous log at the start of each run.
+
+The example shows the defaults: normal terminal output and a detailed log file
+containing only the latest run.
 
 #### Debug Reporting
 
@@ -492,48 +580,68 @@ reporting:
   destination: sync2kindle-report.zip
 ```
 
-When `--debug` flag is used, a ZIP archive is produced at the specified path containing full debug logs and diagnostic artifacts.
+`--debug` creates a ZIP report at this path. It can contain detailed logs,
+configuration, history, thumbnails, and saved e-mail messages. The program logs
+the actual report location. See [debug mode](#enable-debug-mode) for precautions.
 
 ### Configuration Loading
 
-1. **No config file** - Uses built-in defaults (`source: .`, `target: documents/mybooks`)
-2. **Custom config** - Specify with `-c` flag: `s2k -c myconfig.yaml mtp`
-3. **Merged config** - Your settings override defaults, missing values use defaults
+s2k starts with built-in defaults. If you pass `-c myconfig.yaml`, settings in
+that file replace the defaults; omitted settings keep their default values.
+The file is not loaded automatically just because it is in the current directory.
+Unknown setting names are rejected, so spelling mistakes produce an error rather
+than being silently ignored.
 
 ### Getting Default Configuration
 
-```bash
+```sh
 s2k dumpconfig default.yaml
 ```
 
-This provides a complete template with all available options and their default values.
+This creates a commented template with all settings and their default values.
+Choose a new filename if you want to keep an existing configuration.
 
 ### Getting Active Configuration
 
-```bash
+```sh
 s2k -c myconfig.yaml dumpconfig --dry-run
 ```
 
-Shows the actual configuration that would be used (defaults merged with your custom settings).
+This shows the settings s2k would use, including your overrides and resolved
+paths. Passwords are hidden, so this output is for inspection, not a
+ready-to-use replacement for a configuration containing credentials.
 
-### Configuration Best Practices
+### Tips for everyday use
 
-1. **One config per device/target pair.** Keep separate configurations for each device and target directory combination (e.g., `kindle-pw12-fiction.yaml`, `kindle-scribe-nonfiction.yaml`).
-2. **Start from defaults.** Dump the default configuration and modify only what you need.
-3. **Keep libraries small.** Rather than syncing a huge library all at once, use multiple target directories. Kindle storage is slow, and smaller syncs are faster and more reliable.
-4. **Test with `--dry-run`.** Always preview changes before running sync for real, especially with a new configuration.
-5. **Use `--debug` when testing new setups.** The debug report contains all the information needed to diagnose issues.
+- **Use a separate config for each device and target.** Names such as
+  `kindle-pw12-fiction.yaml` make the intended destination clear.
+- **Keep each source and target pairing stable.** Do not point the same target
+  at unrelated source directories without reviewing the planned deletions.
+- **Start small.** Try a few books before syncing a large collection. Separate
+  target directories can make large libraries easier to manage.
+- **Preview changes.** Use `--dry-run` after changing settings.
+- **Keep backups.** Sync history does not contain backup copies of your books.
+- **Protect credentials.** Keep configuration files containing passwords private.
 
 ## E-mail Delivery
 
-E-mail delivery uses Amazon's Send-to-Kindle service to deliver books to your device wirelessly.
+E-mail delivery sends books through your mail provider to Amazon's Send to Kindle
+service. Amazon then delivers them to your Kindle over the network.
 
 ### Setup
 
-1. **Configure SMTP.** You need a working SMTP server. Gmail with app passwords is a common choice:
+1. Find your Kindle's Send to Kindle address in
+   [Manage Your Content and Devices](https://www.amazon.com/hz/mycd/myx).
+2. Add your sender address to the approved Personal Document E-mail List in your
+   Amazon account.
+3. Save a configuration such as the following as `kindle-mail.yaml`. Replace the
+   addresses, password, and source directory with your own values. This example
+   uses Gmail; other providers have different SMTP settings.
 
 ```yaml
+source: /home/user/Books/Kindle
 target: "your-kindle-name@kindle.com"
+book_extensions: [.epub, .pdf]
 
 smtp:
   from: "your.email@gmail.com"
@@ -543,56 +651,112 @@ smtp:
   password: "your-gmail-app-password"
 ```
 
-2. **Authorize the sender.** Add the sender email address to your Amazon account's approved Personal Document Email List at [Manage Your Content and Devices](https://www.amazon.com/hz/mycd/myx).
+For Gmail, use an [app password](https://support.google.com/accounts/answer/185833),
+not your normal account password. Keep this file private.
 
-3. **Set the target.** The `target` field must contain your Kindle's email address (contains `@`).
+Preview the book list:
+
+```sh
+s2k -c kindle-mail.yaml mail --dry-run
+```
+
+When you are ready to send, run the command without `--dry-run`.
+A dry run checks settings and the local book list, but does not contact the
+SMTP server. A successful send means your mail server accepted the message;
+it does not confirm that Amazon delivered the book.
 
 ### Limitations
 
-- **No device visibility.** Since there is no access to the device, s2k cannot detect books removed from the device. All decisions are based on local files and history.
-- **No thumbnails or page indexes.** Supplemental artifacts are not sent via email.
-- **No bidirectional sync.** Device removals cannot be detected, so sync is effectively one-way.
-- **Format restrictions.** Only formats accepted by Amazon's service are supported (see [Supported Formats](#supported-formats-e-mail-delivery) above).
+- **Send only.** s2k cannot see books on the Kindle, detect deletions, or remove
+  device copies when you delete local files.
+- **History-based decisions.** Unchanged books already recorded in history are
+  not sent again.
+- **Books only.** Cover thumbnails, page indexes, and directory structure are
+  not sent.
+- **Amazon's rules apply.** Use an [allowed format](#supported-formats-e-mail-delivery)
+  and stay within Amazon's current message and attachment limits.
+- **Debug mode does not send.** It saves messages for inspection and can still
+  update history; see [debug mode](#enable-debug-mode).
 
 ### EPUB Metadata
 
-When sending EPUB files via email, s2k extracts the book title from EPUB metadata and uses it as the email subject line. For other formats, the filename is used.
+For EPUB files, s2k uses the book's title in the e-mail subject if it can read the
+title from the file. Otherwise, it uses the filename, as it does for other formats.
 
-## Thumbnails and Supplemental Artifacts
+## Covers and page numbers
 
-### Thumbnail Extraction
+### Cover thumbnails
 
-For ebook-type (EBOK) books in `.mobi`, `.azw3`, and `.kfx` formats, s2k automatically:
+For `.mobi`, `.azw3`, and `.kfx` files marked as ebooks (`EBOK`), s2k tries to:
 
-1. Extracts the cover image from the book's binary data
-2. Resizes it to the configured thumbnail dimensions (default: 330x470)
-3. Copies it to the device's `system/thumbnails` directory
+1. Extract the cover image.
+2. Resize it to the configured dimensions (default: 330 × 470 pixels).
+3. Copy it to the device's `system/thumbnails` directory.
 
-This ensures that sideloaded books display proper cover art in the Kindle library.
+This helps the Kindle display covers for books copied over a cable. It is not
+available for personal documents (`PDOC`), `.azw8` files, or e-mail delivery.
+The device's thumbnail directory must be accessible.
 
-**Supported thumbnail sources:**
-- **MOBI/AZW3** - Cover extracted from EXTH records in the PDB header
-- **KFX** - Cover extracted from raw Amazon Ion binary containers and unencrypted plaintext or LZMA-compressed KFX envelopes, including compressed output from fb2cng. Encrypted books and inner container/entity compression are not supported for thumbnail extraction. Books are copied unchanged regardless of thumbnail extraction support.
+If a cover cannot be extracted, the book is still copied unchanged. Cover
+extraction does not add or remove encryption.
 
-Thumbnails are only processed when the `system/thumbnails` directory is accessible on the device (USB and MTP connections only, not email).
+<details>
+<summary>Technical details of supported cover formats</summary>
+
+- **MOBI/AZW3:** Covers are read from the book's EXTH metadata.
+- **KFX:** Covers can be read from raw Amazon Ion binary containers and
+  unencrypted KFX envelopes, either uncompressed or LZMA-compressed. This
+  includes compressed output from fb2cng. Encrypted books and compression
+  inside the inner containers or entities are not supported for cover extraction.
+
+</details>
 
 ### Page Index Files (.apnx)
 
-If `.apnx` page index files exist alongside your books (either in the same directory or in a `.sdr` subdirectory), they are automatically synchronized to the device. This enables page number display on the Kindle.
+An `.apnx` file lets the Kindle show page numbers for a book. s2k copies an
+existing index when it copies the book; it does not generate one.
 
-When a book is removed, its associated `.apnx` files and `.sdr` directories are cleaned up as well.
+For `Book.azw3`, it looks for:
+
+```text
+Book.apnx
+Book.sdr/Book.apnx
+```
+
+Matching indexes are also removed when the book is removed. A `.sdr` directory
+may contain other Kindle data, but s2k does not copy or delete its entire
+contents as part of page-index handling.
 
 ## Troubleshooting
 
 ### Enable Debug Mode
 
-Always use debug mode when investigating issues:
+Use `--debug` (or `-d`) to collect a report when investigating a problem. Keep
+the same configuration and options as the command you are investigating:
 
-```bash
-s2k -d mtp
+```sh
+s2k --debug -c myconfig.yaml mtp --dry-run
 ```
 
-This creates `sync2kindle-report.zip` with complete diagnostic information including full debug logs.
+The default report is `sync2kindle-report.zip` in the current directory. Its path
+can be changed with `reporting.destination`. Check the logged location if it is
+not where you expected.
+
+**Debug mode is not a dry run:**
+
+- With `mtp` or `usb`, copying and deletion still happen unless you add `--dry-run`.
+- With `mail`, messages are saved in the report instead of sent. Without
+  `--dry-run`, history can still be updated as though the books were handled,
+  so a later normal run may skip them. A debug run does not test SMTP delivery.
+- With both `--debug` and `--dry-run`, you get a report without applying book
+  changes or recording a sync step.
+
+**Review the report before sharing it.** It can include configuration, history,
+device identifiers, book names, local paths, cover images, and saved e-mails
+with book attachments. SMTP passwords are hidden in dumped configuration, but
+the archive can still contain private data. Share only material you have
+permission to share; if necessary, reproduce the problem with a small,
+shareable collection.
 
 ### Common Issues
 
@@ -600,96 +764,95 @@ This creates `sync2kindle-report.zip` with complete diagnostic information inclu
 
 **Problem:** "no supported device found"
 
-**Solutions:**
-- Verify the Kindle is connected via USB and recognized by the OS
-- Check that the device is a supported model (see [Supported Kindle Devices](#supported-kindle-devices))
-- On Linux or macOS, ensure `libmtp` is installed and the device is accessible (Linux may need udev rules)
-- Try using the correct subcommand (`mtp` for newer devices, `usb` for older ones)
-- If you have multiple devices connected, use `device_serial` in configuration to target a specific one
+Check the following:
+
+- Use a USB cable that supports data, not just charging, and check that your
+  computer recognizes the Kindle.
+- Use `mtp` for an MTP Kindle, or `usb` for one mounted as a drive.
+- For `usb`, wait until the drive is mounted.
+- For MTP on Linux/macOS, check that `libmtp` is installed. On Linux, device
+  permissions may also need to be adjusted through udev rules.
+- Check the [recognized devices](#supported-kindle-devices).
+- If several devices are connected, check `device_serial` in your configuration.
 
 #### No Books Found
 
 **Problem:** "no books in the source path"
 
-**Solutions:**
-- Verify the `source` path points to a directory containing book files
-- Check that files have supported extensions (`.mobi`, `.azw3`, `.kfx`, `.pdf`)
-- Ensure `book_extensions` in configuration includes the formats you need
+- Check that `source` points to your book directory. With no configuration, it
+  is the directory where you ran s2k.
+- Check `book_extensions`. The defaults are `.mobi`, `.azw3`, `.azw8`, `.kfx`,
+  and `.pdf`; EPUB must be added explicitly for e-mail.
+- Match filename extensions exactly, including letter case.
 
 #### E-mail Delivery Fails
 
 **Problem:** "unable to send e-mail"
 
-**Solutions:**
-- Verify SMTP settings (server, port, user, password)
-- For Gmail, use an [App Password](https://support.google.com/accounts/answer/185833) rather than your account password
-- Check that the sender address is authorized in your Amazon account settings
-- Verify the target email address is correct (should end with `@kindle.com`)
-- Test with `--dry-run` first to verify configuration
+- Check your SMTP server, port, username, and password.
+- For Gmail, use an [app password](https://support.google.com/accounts/answer/185833),
+  not your normal account password.
+- Check that the sender is approved in your Amazon account.
+- Use the exact Send to Kindle address shown in your Amazon account.
+- If the command succeeds but the book never arrives, check for an Amazon
+  rejection or verification message.
+- Remember that neither a dry run nor a debug run tests SMTP delivery.
 
 #### USB Unmount Fails
 
 **Problem:** Device won't unmount with `--unmount` flag
 
-**Solutions:**
-- On Windows, ensure no other program has the device open (File Explorer, etc.)
-- On Linux, use `eject` or `udisksctl` commands instead
-- On macOS, ensure no other application is using the mounted volume
-- Wait a moment for write buffers to flush before unmounting
+- Close applications using the Kindle, including file manager windows.
+- Wait for file transfers to finish, then use your operating system's eject
+  action if `--unmount` failed.
+- On Linux, you can also use `eject` or `udisksctl`.
+- Do not unplug the Kindle until it is safe to disconnect.
 
 #### Configuration Not Working
 
 **Problem:** Settings seem ignored
 
-**Solutions:**
-- Verify YAML syntax (use an online YAML validator)
-- Check indentation (spaces, not tabs)
-- Dump active config: `s2k -c myconfig.yaml dumpconfig --dry-run`
-- Look for error messages in logs about configuration
+- Pass the file explicitly with `-c myconfig.yaml` before the command.
+- Use spaces, not tabs, for YAML indentation.
+- Read configuration errors in the terminal or log. Unknown setting names are rejected.
+- Inspect the active settings with `s2k -c myconfig.yaml dumpconfig --dry-run`.
+- Check relative paths against the directory where you run the command.
+- Do not paste a configuration containing credentials into an online validator.
 
 #### Unexpected File Removals
 
 **Problem:** Books are being removed locally that you want to keep
 
-**Solutions:**
-- Use `--ignore-device-removals` flag to prevent case #7 (device removals propagating to local)
-- Review the [sync algorithm](#synchronization-algorithm) to understand when removals occur
-- Use `--dry-run` to preview what would happen before running sync
+Stop and review a dry run before syncing again. Restore any needed books from
+your backup.
+
+- Use `--ignore-device-removals` if you want to keep local books deleted from
+  the Kindle. They will be copied back to the device.
+- Check that `source`, `target`, and `device_serial` still refer to the intended
+  collection and device.
+- Read [how synchronization works](#how-synchronization-works) before changing
+  history or switching source directories.
 
 ### Getting Help
 
-When reporting issues, include:
+Open an [issue](https://github.com/rupor-github/sync2kindle/issues) with the
+reviewed debug report and a description of what you expected and what happened.
+Include the Kindle model, connection method, firmware version if relevant, and
+any steps the report cannot explain.
 
-1. **Version information:** `s2k --version`
-2. **Command used:** Full command line with all options
-3. **Debug report:** Output from `s2k -d mtp` (or `usb`/`mail`)
-4. **Configuration:** Your YAML config file (if used, with SMTP password redacted)
-5. **OS and device:** Operating system version and Kindle model
+The report already contains most technical details, so you do not need to
+repeat them. If no report was created, include `s2k --version`, your operating
+system, the command, relevant settings with secrets removed, and the error message.
 
-Visit the [GitHub repository](https://github.com/rupor-github/sync2kindle) to:
-- Report bugs in Issues
-- Request features
-- Contribute code
-- View source code
+See [Reporting bugs](../CONTRIBUTING.md#reporting-bugs) for the full checklist.
 
 ### Log Files
 
-Check logs for detailed information:
+By default, the terminal shows progress, warnings, and errors. More detail goes
+to `sync2kindle.log` in the current directory. The file is overwritten on each
+run, so save a copy before running again if you need it.
 
-**Console output:**
-- Shows INFO level messages by default
-- Change with `logging.console.level` in config
-
-**File log:**
-- Default: `sync2kindle.log` in current directory
-- Contains DEBUG level by default
-- Configure with `logging.file` settings
-
-**Debug report:**
-- Created with `--debug` flag
-- ZIP archive with complete diagnostic data
-- Location: `sync2kindle-report.zip` (configurable)
-
----
-
-**Version:** For specific version features, see `s2k --version` and release notes.
+Change these settings under [`logging`](#logging-configuration). Use
+`s2k --version` to check your installed version and the
+[release notes](https://github.com/rupor-github/sync2kindle/releases) for
+version-specific changes.

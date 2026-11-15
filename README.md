@@ -6,69 +6,62 @@
 [![GitHub Release](https://img.shields.io/github/release/rupor-github/sync2kindle.svg)](https://github.com/rupor-github/sync2kindle/releases)
 
 ### Purpose
-This is CLI tool for day-to-day synchronization of kindle books between local
-directory and directory on device over the wire - using either MTP or old USBMS
-mount or by using Amazon e-mail delivery.
 
-It was created to support day-to-day side loading usage scenario (based on my
-multi-year experience owning various Kindle devices):
+`sync2kindle` is a command-line tool for keeping a local book collection and a
+Kindle in sync. It works over a USB cable or sends books through Amazon's
+Send to Kindle e-mail service.
 
-I have one or more local directories containing books in Kindle-supported
-formats, possibly organized into subdirectories by authors or genres for easier
-navigation. I would like to run a single command (not a tool with a UI or
-additional complexity) from the terminal or console to send these books to my
-device, while preserving the original directory structure. If there are any
-additional format specific actions possible (like copying generated page indexes or
-extracting and copying thumbnails for books) they should be performed transparenly.
+Keep your books in a local directory, organized into author or genre
+subdirectories if you like. Run one command to send new or updated books to
+your Kindle. USB and MTP transfers preserve the directory structure and copy
+page indexes and cover thumbnails where supported.
 
-Later, I may add new books to the local directories. At the same time, as I
-finish reading books on the device, they may be removed there. When I run the
-tool again, I want these changes to be synchronized bidirectionally: new or
-updated books should be sent to the device, and completed (and deleted) books
-should be removed locally.
+With USB and MTP, synchronization works both ways. Delete a book from your Kindle
+after reading it, and the next sync removes the local copy too. Delete a local
+book, and the next sync removes it from the Kindle. E-mail delivery only sends
+books; it cannot check or remove anything on the device.
 
-The tool should maintain a history of actions performed. If a book is added to
-the device outside this process, it should be ignored by the tool and left
-untouched. Similarly, any additional directories or files created by the device
-(e.g., Kindle-generated files) should not be affected.
+**Preview your first sync with `--dry-run` and keep backups.** To keep local copies
+of books you delete from the Kindle, use `--ignore-device-removals`.
 
-The tool should have a minimal number of options and be simple to use. It
-should support synchronization from the same local directory to multiple target
-devices. The history it maintains should be per device and per target directory
-on the device, allowing different target directories on the same device to be
-synchronized at different intervals (e.g., syncing "fiction" frequently and
-"nonfiction" less often). Simplicity and reliability should take priority over
-performance and added flexibility.
+The tool keeps a separate history for each connection method, device, and target
+directory. This lets you use the same collection with several Kindles, or sync
+"fiction" and "nonfiction" on different schedules. The history also lets the tool
+leave books added by other means alone rather than treating them as deleted
+local books.
+
+The goal is a simple, reliable daily routine: one command, no graphical interface,
+and as few options as possible.
 
 ### Documentation
 
-[User guide](docs/guide.md)
-
-[Contributing guidelines](CONTRIBUTING.md)
-
-[Russian discussion forum](https://4pda.to/forum/index.php?showtopic=942250#)
+- [User guide](docs/guide.md), including a [quick start](docs/guide.md#quick-start)
+- [Contributing guidelines](CONTRIBUTING.md)
+- [Russian discussion forum](https://4pda.to/forum/index.php?showtopic=942250#)
 
 ### System Requirements
 
 Available operating system and processor builds are listed on the
 [releases page](https://github.com/rupor-github/sync2kindle/releases).
-These platforms are supported to the extent supported by the Go runtime used
-to build each release. See Go's [minimum requirements](https://go.dev/wiki/MinimumRequirements)
-for operating system and hardware requirements.
+Operating system and hardware requirements depend on the Go version used to build
+the release. See Go's [minimum requirements](https://go.dev/wiki/MinimumRequirements).
 
 Go does not need to be installed to run prebuilt binaries. Full `s2k` builds on
 Linux and macOS require `libmtp`; minimal `s2km` builds do not.
 
 ### Installation
 
-Download from the [releases page](https://github.com/rupor-github/sync2kindle/releases) and unpack it in a convenient location.
+Download the archive for your operating system and processor from the
+[releases page](https://github.com/rupor-github/sync2kindle/releases) and unpack it.
 
-Release archives are named after the binary they contain:
+Choose the build that fits your needs:
 
-- `s2k-*` archives contain the full build with USBMS, MTP, e-mail, history and configuration commands.
-- `s2km-*` archives contain the minimal build with only e-mail, history and configuration commands.
+- **`s2k-*`:** The full build, with USB, MTP, e-mail, history, and configuration commands.
+- **`s2km-*`:** The smaller, e-mail-only build, with history and configuration commands.
 
-Use `s2k` on supported Windows, Linux, and macOS systems when direct USB/MTP device synchronization is needed. Use `s2km` when you only need e-mail delivery or want a portable no-CGO build.
+Use `s2k` for synchronization over a USB cable. If you only send books by e-mail,
+either build will work. See the [quick start](docs/guide.md#quick-start) for your
+first sync.
 
 ### Supported platforms and devices
 
