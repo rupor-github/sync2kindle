@@ -39,6 +39,8 @@ The main development tasks support Linux and macOS hosts; cross-release tasks ru
 
 Full Linux and macOS builds require a C toolchain, `pkg-config`, and the libmtp development files (for example, `libmtp-dev` on Ubuntu, or `brew install pkg-config libmtp` on macOS). Windows MTP uses native COM/WPD and does not require CGO.
 
+Linux and macOS MTP drivers use CGO and libmtp. macOS USBMS support uses native Disk Arbitration and IOKit APIs.
+
 From the repository root:
 
 ```sh

@@ -72,20 +72,14 @@ Use `s2k` on supported Windows, Linux, and macOS systems when direct USB/MTP dev
 
 ### Supported platforms and devices
 
-Kindle devices which mount as USBMS storage (**everything before latest Kindle
-Scribe, Paperwhite 12 or Colorsoft**) are supported with **USB** subcommand (tested
-with PW2, PW10 and Voyage) and later ones (**Scribe, Colorsoft and latest
-Paperwhite**) are supported by **MTP** subcommand (tested with PW12). E-Mail based
-delivery should be device agnostic.
+- **USB:** Kindle devices that appear as USB mass storage. Tested with Paperwhite 2, Paperwhite 10th generation, and Voyage.
+- **MTP:** Kindle devices that use MTP, including recent Scribe models, Paperwhite 12th generation, and Colorsoft. Tested with Paperwhite 12th generation.
+- **E-mail:** Delivery through Amazon's Send to Kindle service, independent of the device's USB protocol.
 
-Full `s2k` releases are built for Windows x64, Linux x64, and macOS x64/arm64.
-Minimal `s2km` releases are built for additional platforms listed on the releases
-page. Full builds were tested on fresh Windows 11, KUbuntu 24.04, and macOS 26.6
-on Apple Silicon. macOS x64 artifacts are built on GitHub's Intel macOS runners,
-but I do not have access to an Intel Mac for hardware testing.
+Full `s2k` releases are available for Windows x64, Linux x64, and macOS x64/arm64.
+Minimal `s2km` releases support additional platforms but provide no USB or MTP
+synchronization; see the [releases page](https://github.com/rupor-github/sync2kindle/releases).
 
-Windows MTP uses native COM/WPD and does not require CGO. Linux and macOS MTP
-builds use CGO and libmtp. macOS USBMS support uses native Disk Arbitration and
-IOKit APIs.
-
-Synchronization logic code is platform independent; platform-specific code is limited to device drivers.
+Full builds have been tested on Windows 11, Kubuntu 24.04, and macOS 26.6 on Apple
+Silicon. macOS x64 builds are produced on GitHub's Intel runners but have not been
+hardware-tested by the author.
