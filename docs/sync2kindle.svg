@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="144" viewBox="8 56 240 144"
+     role="img" aria-labelledby="title desc">
+  <title id="title">sync2kindle</title>
+  <desc id="desc">Two arrows link a blue folder of books with a teal Kindle e-reader.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <!-- Local library: two book spines tucked into a folder. -->
+    <path d="M14 160V110A8 8 0 0 1 22 102H44L55 113H98A8 8 0 0 1 106 121V160Z"
+          fill="#bfdbfe" stroke="#3b82f6"/>
+    <rect x="29" y="76" width="24" height="68" rx="4" fill="#eff6ff" stroke="#3b82f6"/>
+    <rect x="64" y="86" width="24" height="58" rx="4" fill="#dbeafe" stroke="#3b82f6"/>
+    <path d="M37 89H45M72 99H80" fill="none" stroke="#3b82f6" stroke-width="4"/>
+    <path d="M14 126H106V174A8 8 0 0 1 98 182H22A8 8 0 0 1 14 174Z"
+          fill="#dbeafe" stroke="#3b82f6"/>
+    <path d="M31 146H55" fill="none" stroke="#3b82f6" stroke-width="4"/>
+    <!-- Opposing arrows distinguish synchronization from one-way delivery. -->
+    <path d="M119 115H152M143 106L152 115L143 124M152 141H119M128 132L119 141L128 150"
+          fill="none" stroke="#3b82f6"/>
+    <!-- E-reader: pagelike display inside a wide bezel. -->
+    <rect x="165" y="62" width="77" height="132" rx="12" fill="#ccfbf1" stroke="#0d9488"/>
+    <rect x="177" y="75" width="53" height="93" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="4"/>
+    <path d="M188 96H219M188 112H219M188 128H219M188 144H208M198 181H209"
+          fill="none" stroke="#0d9488" stroke-width="4"/>
+  </g>
+</svg>

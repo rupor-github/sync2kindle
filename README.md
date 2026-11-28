@@ -1,9 +1,15 @@
-<h1>
-    <img src="docs/pumping_station.svg" style="vertical-align:middle; width:8%" align="absmiddle"/>
-    <span style="vertical-align:middle;">&nbsp;&nbsp;Simple sideloading tool for Kindle devices</span>
-</h1>
-
-[![GitHub Release](https://img.shields.io/github/release/rupor-github/sync2kindle.svg)](https://github.com/rupor-github/sync2kindle/releases)
+<table>
+<tr>
+<td width="144" valign="middle"><img src="docs/sync2kindle.svg" width="144" alt="sync2kindle"/></td>
+<td valign="middle"><h1>Simple sideloading tool for Kindle devices</h1></td>
+</tr>
+<tr>
+<td align="center" valign="middle">
+<a href="https://github.com/rupor-github/sync2kindle/releases"><img src="https://img.shields.io/github/release/rupor-github/sync2kindle.svg" align="middle" alt="GitHub Release"/></a>
+</td>
+<td valign="middle"><strong>Two-way sync over USB · Send books by e-mail</strong></td>
+</tr>
+</table>
 
 ### Purpose
 
