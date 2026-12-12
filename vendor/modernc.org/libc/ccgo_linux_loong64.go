@@ -859,7 +859,6 @@ _2:
 		}
 		return *(*complex128)(unsafe.Pointer(&v3))
 	}
-	return r
 }
 
 func Xcacoshf(tls *TLS, z complex64) (r complex64) {
@@ -894,7 +893,6 @@ _2:
 		}
 		return *(*complex64)(unsafe.Pointer(&v3))
 	}
-	return r
 }
 
 func Xcacoshl(tls *TLS, z complex128) (r complex128) {
@@ -1620,7 +1618,6 @@ func Xcexp(tls *TLS, z complex128) (r complex128) {
 		}
 		return *(*complex128)(unsafe.Pointer(&v1))
 	}
-	return r
 }
 
 var _exp_ovfl1 = uint32(0x42b17218)  /* MAX_EXP * ln2 ~= 88.722839355 */
@@ -1700,7 +1697,6 @@ func Xcexpf(tls *TLS, z complex64) (r complex64) {
 		}
 		return *(*complex64)(unsafe.Pointer(&v1))
 	}
-	return r
 }
 
 // C documentation
@@ -2521,7 +2517,6 @@ _9:
 		}
 		return *(*complex64)(unsafe.Pointer(&v1))
 	}
-	return r
 }
 
 // C documentation
@@ -7420,106 +7415,125 @@ func Xsysconf(tls *TLS, name int32) (r int64) {
 	var _ /* set at bp+16 */ [128]uint8
 	var _ /* si at bp+144 */ Tsysinfo
 	_, _, _, _, _, _, _ = cnt, i, mem, val, v1, v3, v5
-	if Uint64FromInt32(name) >= Uint64FromInt64(502)/Uint64FromInt64(2) || !(_values1[name] != 0) {
-		*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EINVAL)
-		return int64(-int32(1))
-	} else {
-		if int32(_values1[name]) >= -int32(1) {
-			return int64(_values1[name])
+	{
+		if Uint64FromInt32(name) >= Uint64FromInt64(502)/Uint64FromInt64(2) || !(_values1[name] != 0) {
+			*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EINVAL)
+			r = int64(-int32(1))
+			goto _1
 		} else {
-			if int32(_values1[name]) < -int32(256) {
-				Xgetrlimit(tls, int32(_values1[name])&int32(16383), bp)
-				if (*(*Trlimit)(__ccgo_ptr(bp))).Frlim_cur == ^Uint64FromUint64(0) {
-					return int64(-int32(1))
+			if int32(_values1[name]) >= -int32(1) {
+				r = int64(_values1[name])
+				goto _1
+			} else {
+				if int32(_values1[name]) < -int32(256) {
+					Xgetrlimit(tls, int32(_values1[name])&int32(16383), bp)
+					if (*(*Trlimit)(__ccgo_ptr(bp))).Frlim_cur == ^Uint64FromUint64(0) {
+						r = int64(-int32(1))
+						goto _1
+					}
+					if (*(*Trlimit)(__ccgo_ptr(bp))).Frlim_cur > uint64(0x7fffffffffffffff) {
+						v1 = uint64(0x7fffffffffffffff)
+					} else {
+						v1 = (*(*Trlimit)(__ccgo_ptr(bp))).Frlim_cur
+					}
+					r = Int64FromUint64(v1)
+					goto _1
 				}
-				if (*(*Trlimit)(__ccgo_ptr(bp))).Frlim_cur > uint64(0x7fffffffffffffff) {
-					v1 = uint64(0x7fffffffffffffff)
-				} else {
-					v1 = (*(*Trlimit)(__ccgo_ptr(bp))).Frlim_cur
-				}
-				return Int64FromUint64(v1)
 			}
 		}
-	}
-	switch Int32FromUint8(Uint8FromInt16(_values1[name])) {
-	case (-Int32FromInt32(256) | Int32FromInt32(1)) & Int32FromInt32(255):
-		return int64(200809)
-	case (-Int32FromInt32(256) | Int32FromInt32(2)) & Int32FromInt32(255):
-		return int64(ARG_MAX)
-	case (-Int32FromInt32(256) | Int32FromInt32(3)) & Int32FromInt32(255):
-		return int64(MQ_PRIO_MAX)
-	case (-Int32FromInt32(256) | Int32FromInt32(4)) & Int32FromInt32(255):
-		return Int64FromUint64(X__libc.Fpage_size)
-	case (-Int32FromInt32(256) | Int32FromInt32(5)) & Int32FromInt32(255):
-		return int64(SEM_VALUE_MAX)
-	case (-Int32FromInt32(256) | Int32FromInt32(11)) & Int32FromInt32(255):
-		return int64(DELAYTIMER_MAX)
-	case (-Int32FromInt32(256) | Int32FromInt32(6)) & Int32FromInt32(255):
-		fallthrough
-	case (-Int32FromInt32(256) | Int32FromInt32(7)) & Int32FromInt32(255):
-		*(*[128]uint8)(__ccgo_ptr(bp + 16)) = [128]uint8{
-			0: uint8(1),
-		}
-		X__syscall3(tls, int64(SYS_sched_getaffinity), int64(Int32FromInt32(0)), Int64FromUint64(Uint64FromInt64(128)), int64(bp+16))
-		v3 = Int32FromInt32(0)
-		cnt = v3
-		i = v3
-		for {
-			if !(Uint64FromInt32(i) < uint64(128)) {
-				break
+		switch Int32FromUint8(Uint8FromInt16(_values1[name])) {
+		case (-Int32FromInt32(256) | Int32FromInt32(1)) & Int32FromInt32(255):
+			r = int64(200809)
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(2)) & Int32FromInt32(255):
+			r = int64(ARG_MAX)
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(3)) & Int32FromInt32(255):
+			r = int64(MQ_PRIO_MAX)
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(4)) & Int32FromInt32(255):
+			r = Int64FromUint64(X__libc.Fpage_size)
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(5)) & Int32FromInt32(255):
+			r = int64(SEM_VALUE_MAX)
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(11)) & Int32FromInt32(255):
+			r = int64(DELAYTIMER_MAX)
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(6)) & Int32FromInt32(255):
+			fallthrough
+		case (-Int32FromInt32(256) | Int32FromInt32(7)) & Int32FromInt32(255):
+			*(*[128]uint8)(__ccgo_ptr(bp + 16)) = [128]uint8{
+				0: uint8(1),
 			}
+			X__syscall3(tls, int64(SYS_sched_getaffinity), int64(Int32FromInt32(0)), Int64FromUint64(Uint64FromInt64(128)), int64(bp+16))
+			v3 = Int32FromInt32(0)
+			cnt = v3
+			i = v3
 			for {
-				if !((*(*[128]uint8)(__ccgo_ptr(bp + 16)))[i] != 0) {
+				if !(Uint64FromInt32(i) < uint64(128)) {
 					break
 				}
-				goto _4
-			_4:
+				for {
+					if !((*(*[128]uint8)(__ccgo_ptr(bp + 16)))[i] != 0) {
+						break
+					}
+					goto _5
+				_5:
+					;
+					v5 = bp + 16 + uintptr(i)
+					*(*uint8)(unsafe.Pointer(v5)) = uint8(int32(*(*uint8)(unsafe.Pointer(v5))) & (Int32FromUint8((*(*[128]uint8)(__ccgo_ptr(bp + 16)))[i]) - Int32FromInt32(1)))
+					cnt = cnt + 1
+				}
+				goto _3
+			_3:
 				;
-				v5 = bp + 16 + uintptr(i)
-				*(*uint8)(unsafe.Pointer(v5)) = uint8(int32(*(*uint8)(unsafe.Pointer(v5))) & (Int32FromUint8((*(*[128]uint8)(__ccgo_ptr(bp + 16)))[i]) - Int32FromInt32(1)))
-				cnt = cnt + 1
+				i = i + 1
 			}
-			goto _2
-		_2:
-			;
-			i = i + 1
+			r = int64(cnt)
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(8)) & Int32FromInt32(255):
+			fallthrough
+		case (-Int32FromInt32(256) | Int32FromInt32(9)) & Int32FromInt32(255):
+			X__lsysinfo(tls, bp+144)
+			if !((*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Fmem_unit != 0) {
+				(*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Fmem_unit = uint32(1)
+			}
+			if name == int32(_SC_PHYS_PAGES) {
+				mem = (*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Ftotalram
+			} else {
+				mem = (*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Ffreeram + (*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Fbufferram
+			}
+			mem = mem * uint64((*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Fmem_unit)
+			mem = mem / X__libc.Fpage_size
+			if mem > uint64(0x7fffffffffffffff) {
+				v1 = uint64(0x7fffffffffffffff)
+			} else {
+				v1 = mem
+			}
+			r = Int64FromUint64(v1)
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(12)) & Int32FromInt32(255):
+			fallthrough
+		case (-Int32FromInt32(256) | Int32FromInt32(13)) & Int32FromInt32(255):
+			val = Int64FromUint64(X__getauxval(tls, uint64(AT_MINSIGSTKSZ)))
+			if val < int64(MINSIGSTKSZ) {
+				val = int64(MINSIGSTKSZ)
+			}
+			if int32(_values1[name]) == -Int32FromInt32(256)|Int32FromInt32(13) {
+				val = val + int64(Int32FromInt32(SIGSTKSZ)-Int32FromInt32(MINSIGSTKSZ))
+			}
+			r = val
+			goto _1
+		case (-Int32FromInt32(256) | Int32FromInt32(10)) & Int32FromInt32(255):
+			r = 0
+			goto _1
 		}
-		return int64(cnt)
-	case (-Int32FromInt32(256) | Int32FromInt32(8)) & Int32FromInt32(255):
-		fallthrough
-	case (-Int32FromInt32(256) | Int32FromInt32(9)) & Int32FromInt32(255):
-		X__lsysinfo(tls, bp+144)
-		if !((*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Fmem_unit != 0) {
-			(*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Fmem_unit = uint32(1)
-		}
-		if name == int32(_SC_PHYS_PAGES) {
-			mem = (*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Ftotalram
-		} else {
-			mem = (*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Ffreeram + (*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Fbufferram
-		}
-		mem = mem * uint64((*(*Tsysinfo)(__ccgo_ptr(bp + 144))).Fmem_unit)
-		mem = mem / X__libc.Fpage_size
-		if mem > uint64(0x7fffffffffffffff) {
-			v1 = uint64(0x7fffffffffffffff)
-		} else {
-			v1 = mem
-		}
-		return Int64FromUint64(v1)
-	case (-Int32FromInt32(256) | Int32FromInt32(12)) & Int32FromInt32(255):
-		fallthrough
-	case (-Int32FromInt32(256) | Int32FromInt32(13)) & Int32FromInt32(255):
-		val = Int64FromUint64(X__getauxval(tls, uint64(AT_MINSIGSTKSZ)))
-		if val < int64(MINSIGSTKSZ) {
-			val = int64(MINSIGSTKSZ)
-		}
-		if int32(_values1[name]) == -Int32FromInt32(256)|Int32FromInt32(13) {
-			val = val + int64(Int32FromInt32(SIGSTKSZ)-Int32FromInt32(MINSIGSTKSZ))
-		}
-		return val
-	case (-Int32FromInt32(256) | Int32FromInt32(10)) & Int32FromInt32(255):
-		return 0
+		r = int64(_values1[name])
+		goto _1
 	}
-	return int64(_values1[name])
+_1:
+	return r
 }
 
 var _values1 = [251]int16{
@@ -24099,7 +24113,6 @@ func X__putenv(tls *TLS, s uintptr, l Tsize_t, r uintptr) (r1 int32) {
 		X__env_rm_add(tls, uintptr(0), r)
 	}
 	return 0
-	goto oom
 oom:
 	;
 	Xfree(tls, r)
@@ -24761,7 +24774,6 @@ func Xfcntl(tls *TLS, fd int32, cmd int32, va uintptr) (r int32) {
 	default:
 		return int32(X__syscall_ret(tls, Uint64FromInt64(X__syscall3(tls, int64(__NR3264_fcntl), int64(fd), int64(cmd), Int64FromUint64(arg)))))
 	}
-	return r
 }
 
 func Xopen(tls *TLS, filename uintptr, flags int32, va uintptr) (r int32) {
@@ -25794,12 +25806,10 @@ func X__floatscan(tls *TLS, f uintptr, prec int32, pok int32) (r float64) {
 				}
 			}
 			return float64(X__builtin_nanf(tls, __ccgo_ts))
-			goto _23
 		_23:
 			;
 			i = i + 1
 		}
-		return float64(X__builtin_nanf(tls, __ccgo_ts))
 	}
 	if i != 0 {
 		if (*TFILE)(unsafe.Pointer(f)).Fshlim >= 0 {
@@ -29562,33 +29572,8 @@ func Xstatx(tls *TLS, dirfd int32, path uintptr, flags int32, mask uint32, stx u
 	var _ /* st at bp+0 */ Tstat
 	_ = ret
 	ret = int32(X__syscall5(tls, int64(SYS_statx), int64(dirfd), int64(path), int64(flags), Int64FromUint32(mask), int64(stx)))
+	_ = bp
 	return int32(X__syscall_ret(tls, Uint64FromInt32(ret)))
-	if ret != -int32(ENOSYS) {
-		return int32(X__syscall_ret(tls, Uint64FromInt32(ret)))
-	}
-	ret = Xfstatat(tls, dirfd, path, bp, flags)
-	if ret != 0 {
-		return ret
-	}
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_dev_major = uint32((*(*Tstat)(__ccgo_ptr(bp))).Fst_dev>>Int32FromInt32(31)>>Int32FromInt32(1)&Uint64FromUint32(0xfffff000) | (*(*Tstat)(__ccgo_ptr(bp))).Fst_dev>>Int32FromInt32(8)&Uint64FromInt32(0x00000fff))
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_dev_minor = uint32((*(*Tstat)(__ccgo_ptr(bp))).Fst_dev>>Int32FromInt32(12)&Uint64FromUint32(0xffffff00) | (*(*Tstat)(__ccgo_ptr(bp))).Fst_dev&Uint64FromInt32(0x000000ff))
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_ino = (*(*Tstat)(__ccgo_ptr(bp))).Fst_ino
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_mode = uint16((*(*Tstat)(__ccgo_ptr(bp))).Fst_mode)
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_nlink = (*(*Tstat)(__ccgo_ptr(bp))).Fst_nlink
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_uid = (*(*Tstat)(__ccgo_ptr(bp))).Fst_uid
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_gid = (*(*Tstat)(__ccgo_ptr(bp))).Fst_gid
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_size = Uint64FromInt64((*(*Tstat)(__ccgo_ptr(bp))).Fst_size)
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_blksize = Uint32FromInt32((*(*Tstat)(__ccgo_ptr(bp))).Fst_blksize)
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_blocks = Uint64FromInt64((*(*Tstat)(__ccgo_ptr(bp))).Fst_blocks)
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_atime.Ftv_sec = (*(*Tstat)(__ccgo_ptr(bp))).Fst_atim.Ftv_sec
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_atime.Ftv_nsec = Uint32FromInt64((*(*Tstat)(__ccgo_ptr(bp))).Fst_atim.Ftv_nsec)
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_mtime.Ftv_sec = (*(*Tstat)(__ccgo_ptr(bp))).Fst_mtim.Ftv_sec
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_mtime.Ftv_nsec = Uint32FromInt64((*(*Tstat)(__ccgo_ptr(bp))).Fst_mtim.Ftv_nsec)
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_ctime.Ftv_sec = (*(*Tstat)(__ccgo_ptr(bp))).Fst_ctim.Ftv_sec
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_ctime.Ftv_nsec = Uint32FromInt64((*(*Tstat)(__ccgo_ptr(bp))).Fst_ctim.Ftv_nsec)
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_btime = Tstatx_timestamp{}
-	(*Tstatx)(unsafe.Pointer(stx)).Fstx_mask = uint32(0x7ff)
-	return 0
 }
 
 func Xstime(tls *TLS, t uintptr) (r int32) {
@@ -29980,7 +29965,6 @@ func X__mo_lookup(tls *TLS, p uintptr, size Tsize_t, s uintptr) (r uintptr) {
 		goto _1
 	_1:
 	}
-	return uintptr(0)
 }
 
 const __USE_GNU_GETTEXT = 1
@@ -97084,7 +97068,6 @@ func _uni_to_jis(tls *TLS, c uint32) (r uint32) {
 		goto _1
 	_1:
 	}
-	return r
 }
 
 func _iconv__ccgo_gp(tls *TLS, cd Ticonv_t, in uintptr, inb uintptr, out unsafe.Pointer, outb uintptr) (r Tsize_t) {
@@ -97174,7 +97157,6 @@ func _iconv__ccgo_gp(tls *TLS, cd Ticonv_t, in uintptr, inb uintptr, out unsafe.
 		default:
 			goto _22
 		}
-		goto _23
 	_2:
 		;
 		if c < uint32(128) {
@@ -97722,7 +97704,6 @@ func _iconv__ccgo_gp(tls *TLS, cd Ticonv_t, in uintptr, inb uintptr, out unsafe.
 		case int32(UTF_32BE):
 			goto _50
 		}
-		goto _51
 	_35:
 		;
 		if *(*Tsize_t)(__ccgo_ptr(outb)) < uint64(4) {
@@ -98030,19 +98011,16 @@ func _iconv__ccgo_gp(tls *TLS, cd Ticonv_t, in uintptr, inb uintptr, out unsafe.
 	}
 	*(*Tlocale_t)(__ccgo_ptr(ploc)) = loc
 	return x
-	goto ilseq
 ilseq:
 	;
 	err = int32(EILSEQ)
 	x = Uint64FromInt32(-Int32FromInt32(1))
 	goto end
-	goto toobig
 toobig:
 	;
 	err = int32(E2BIG)
 	x = Uint64FromInt32(-Int32FromInt32(1))
 	goto end
-	goto starved
 starved:
 	;
 	err = int32(EINVAL)
@@ -98688,7 +98666,6 @@ func _evalbinop(tls *TLS, st unsafe.Pointer, s uintptr, minprec int32, d int32) 
 		goto _1
 	_1:
 	}
-	return r
 }
 
 var _prec = [14]int8{
@@ -98950,7 +98927,6 @@ _4:
 			goto _7
 		}
 		break
-		goto _7
 	_7:
 		;
 		fmt = fmt + 1
@@ -99015,7 +98991,6 @@ _4:
 _2:
 	;
 	goto _3
-	goto _1
 _1:
 	;
 	return int64(s) - int64(s0)
@@ -100281,7 +100256,6 @@ _26:
 	;
 	i = i - 1
 	goto _27
-	goto _25
 _25:
 	;
 	i = jz
@@ -100468,7 +100442,6 @@ func X__sin(tls *TLS, x float64, y float64, iy int32) (r1 float64) {
 	} else {
 		return x - (Tdouble_t(z*(float64(Float64FromFloat64(0.5)*y)-float64(v*r))) - y - Tdouble_t(v*_S1))
 	}
-	return r1
 }
 
 // C documentation
@@ -101319,7 +101292,6 @@ _2:
 	default: /* case 3 */
 		return z - _pi_lo - _pi /* atan(-,-) */
 	}
-	return r
 }
 
 var _pi1 = float32(3.141592741)                              /* 0x40490fdb */
@@ -101434,7 +101406,6 @@ _2:
 	default: /* case 3 */
 		return z - _pi_lo1 - _pi1 /* atan(-,-) */
 	}
-	return r
 }
 
 func Xatan2l(tls *TLS, y float64, x float64) (r float64) {
@@ -102117,7 +102088,6 @@ func Xcos(tls *TLS, x3 float64) (r float64) {
 	default:
 		return X__sin(tls, (*(*[2]float64)(__ccgo_ptr(bp)))[0], (*(*[2]float64)(__ccgo_ptr(bp)))[int32(1)], int32(1))
 	}
-	return r
 }
 
 // C documentation
@@ -102209,7 +102179,6 @@ func Xcosf(tls *TLS, x3 float32) (r float32) {
 	default:
 		return X__sindf(tls, *(*float64)(__ccgo_ptr(bp)))
 	}
-	return r
 }
 
 // C documentation
@@ -107097,7 +107066,6 @@ func _sin_pi(tls *TLS, x float64) (r float64) {
 	case int32(3):
 		return -X__cos(tls, x, float64(0))
 	}
-	return r
 }
 
 func X__lgamma_r(tls *TLS, x float64, signgamp uintptr) (r1 float64) {
@@ -107348,7 +107316,6 @@ func _sin_pi1(tls *TLS, x float32) (r float32) {
 	case int32(3):
 		return -X__cosdf(tls, y)
 	}
-	return r
 }
 
 func X__lgammaf_r(tls *TLS, x float32, signgamp uintptr) (r1 float32) {
@@ -110552,7 +110519,6 @@ func Xsin(tls *TLS, x3 float64) (r float64) {
 	default:
 		return -X__cos(tls, (*(*[2]float64)(__ccgo_ptr(bp)))[0], (*(*[2]float64)(__ccgo_ptr(bp)))[int32(1)])
 	}
-	return r
 }
 
 func Xsincos(tls *TLS, x3 float64, sin uintptr, cos uintptr) {
@@ -110896,7 +110862,6 @@ func Xsinf(tls *TLS, x3 float32) (r float32) {
 	default:
 		return -X__cosdf(tls, *(*float64)(__ccgo_ptr(bp)))
 	}
-	return r
 }
 
 // C documentation
@@ -111614,7 +111579,6 @@ func _sinpi(tls *TLS, x float64) (r float64) {
 	case int32(3):
 		return -X__cos(tls, x, Float64FromInt32(0))
 	}
-	return r
 }
 
 // C documentation
@@ -112922,7 +112886,6 @@ func Xgetsubopt(tls *TLS, opt uintptr, keys uintptr, val uintptr) (r int32) {
 			}
 		}
 		return i
-		goto _3
 	_3:
 		;
 		i = i + 1
@@ -113281,7 +113244,6 @@ func Xioctl(tls *TLS, fd int32, req int32, va uintptr) (r1 int32) {
 			}
 			_convert_ioctl_struct(tls, uintptr(unsafe.Pointer(&_compat_map))+uintptr(i)*20, bp, arg, int32(R))
 			break
-			goto _1
 		_1:
 			;
 			i = i + 1
@@ -113824,7 +113786,6 @@ func Xopenpty(tls *TLS, pm uintptr, ps uintptr, name uintptr, tio uintptr, ws ui
 	*(*int32)(__ccgo_ptr(ps)) = s
 	_pthread_setcancelstate(tls, *(*int32)(__ccgo_ptr(bp + 4)), uintptr(0))
 	return 0
-	goto fail
 fail:
 	;
 	Xclose(tls, m)
@@ -114084,12 +114045,10 @@ _8:
 	/* Skip the stack advancement in case we have a new
 	 * absolute base path. */
 	goto restart
-	goto _2
 _2:
 	;
 	p = p + _slash_len(tls, bp+uintptr(p))
 	goto _3
-	goto _1
 _1:
 	;
 	(*(*[4096]int8)(__ccgo_ptr(bp + 4097)))[q] = 0
@@ -114134,7 +114093,6 @@ _1:
 	} else {
 		return Xstrdup(tls, bp+4097)
 	}
-	goto toolong
 toolong:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(ENAMETOOLONG)
@@ -115019,7 +114977,6 @@ func Xc16rtomb(tls *TLS, s uintptr, c16 Tchar16_t, ps uintptr) (r Tsize_t) {
 		wc = Int32FromUint16(c16)
 	}
 	return Xwcrtomb(tls, s, wc, uintptr(0))
-	goto ilseq
 ilseq:
 	;
 	*(*uint32)(__ccgo_ptr(x)) = uint32(0)
@@ -115203,7 +115160,6 @@ func _mbrtowc__ccgo_gp(tls *TLS, wc unsafe.Pointer, src uintptr, n Tsize_t, st u
 	}
 	*(*uint32)(__ccgo_ptr(st)) = c
 	return Uint64FromInt32(-Int32FromInt32(2))
-	goto ilseq
 ilseq:
 	;
 	*(*uint32)(__ccgo_ptr(st)) = uint32(0)
@@ -115420,7 +115376,6 @@ resume0:
 _10:
 	;
 	goto _11
-	goto _9
 _9:
 	;
 	goto _8
@@ -115509,7 +115464,6 @@ resume:
 _14:
 	;
 	goto _15
-	goto _13
 _13:
 	;
 _8:
@@ -115608,7 +115562,6 @@ func _mbtowc__ccgo_gp(tls *TLS, wc unsafe.Pointer, src uintptr, n Tsize_t) (r in
 	s = s + 1
 	*(*Twchar_t)(wc) = Int32FromUint32(c<<int32(6) | Uint32FromInt32(Int32FromUint8(*(*uint8)(__ccgo_ptr(v3)))-int32(0x80)))
 	return int32(4)
-	goto ilseq
 ilseq:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EILSEQ)
@@ -117001,7 +116954,6 @@ func _getoffs(tls *TLS, offs unsafe.Pointer, base uintptr, s uintptr) (r int32) 
 		goto _1
 	_1:
 	}
-	return r
 }
 
 // C documentation
@@ -117038,7 +116990,6 @@ func _getlens(tls *TLS, lens unsafe.Pointer, s uintptr, l int32) (r int32) {
 		goto _1
 	_1:
 	}
-	return r
 }
 
 // C documentation
@@ -117076,7 +117027,6 @@ func _match(tls *TLS, offset unsafe.Pointer, base uintptr, dn uintptr, end uintp
 		goto _1
 	_1:
 	}
-	return r
 }
 
 func Xdn_comp(tls *TLS, src uintptr, dst uintptr, space int32, dnptrs uintptr, lastdnptr uintptr) (r int32) {
@@ -118763,7 +118713,6 @@ func _netlink_msg_to_ifaddr(tls *TLS, pctx uintptr, h uintptr) (r int32) {
 			}
 			stats_len = Int32FromUint64(uint64((*Trtattr)(unsafe.Pointer(rta)).Frta_len) - Uint64FromInt64(4))
 			break
-			goto _1
 		_1:
 			;
 			rta = rta + uintptr((Int32FromUint16((*Trtattr)(unsafe.Pointer(rta)).Frta_len)+Int32FromInt32(3)) & ^Int32FromInt32(3))
@@ -119747,7 +119696,6 @@ func _netlink_msg_to_nameindex(tls *TLS, pctx uintptr, h uintptr) (r int32) {
 		(*Tifnamemap)(unsafe.Pointer(map1)).Fhash_next = *(*uint32)(__ccgo_ptr(ctx + 24 + uintptr(bucket)*4))
 		*(*uint32)(__ccgo_ptr(ctx + 24 + uintptr(bucket)*4)) = (*Tifnameindexctx)(unsafe.Pointer(ctx)).Fnum
 		return 0
-		goto _1
 	_1:
 		;
 		rta = rta + uintptr((Int32FromUint16((*Trtattr)(unsafe.Pointer(rta)).Frta_len)+Int32FromInt32(3)) & ^Int32FromInt32(3))
@@ -120876,12 +120824,10 @@ func _policyof(tls *TLS, a uintptr) (r uintptr) {
 			goto _1
 		}
 		return uintptr(unsafe.Pointer(&_defpolicy)) + uintptr(i)*20
-		goto _1
 	_1:
 		;
 		i = i + 1
 	}
-	return r
 }
 
 func _labelof(tls *TLS, a uintptr) (r int32) {
@@ -121268,7 +121214,6 @@ func X__lookup_serv(tls *TLS, buf uintptr, name uintptr, proto int32, socktype i
 				goto _5
 			}
 			break
-			goto _5
 		_5:
 			;
 			p = p + 1
@@ -121572,7 +121517,6 @@ func Xns_initparse(tls *TLS, msg uintptr, msglen int32, handle uintptr) (r1 int3
 	(*Tns_msg)(unsafe.Pointer(handle)).F_rrnum = -int32(1)
 	(*Tns_msg)(unsafe.Pointer(handle)).F_msg_ptr = UintptrFromInt32(0)
 	return 0
-	goto bad
 bad:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EMSGSIZE)
@@ -121616,7 +121560,6 @@ func Xns_skiprr(tls *TLS, ptr uintptr, eom uintptr, section Tns_sect, count int3
 		}
 	}
 	return int32(int64(p) - int64(ptr))
-	goto bad
 bad:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EMSGSIZE)
@@ -121702,12 +121645,10 @@ func Xns_parserr(tls *TLS, handle uintptr, section Tns_sect, rrnum int32, rr uin
 		}
 	}
 	return 0
-	goto bad
 bad:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(ENODEV)
 	return -int32(1)
-	goto size
 size:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EMSGSIZE)
@@ -123097,7 +123038,6 @@ error:
 		v2 = -int32(1)
 	}
 	return v2
-	return r1
 }
 
 func Xsendmsg(tls *TLS, fd int32, msg uintptr, flags int32) (r1 Tssize_t) {
@@ -124059,7 +123999,6 @@ func X__getgrent_a(tls *TLS, f uintptr, gr uintptr, line uintptr, size uintptr, 
 		*(*int8)(__ccgo_ptr(v4)) = 0
 		mems = s
 		break
-		goto _1
 	_1:
 	}
 	*(*Tsize_t)(__ccgo_ptr(nmem)) = BoolUint64(!!(*(*int8)(__ccgo_ptr(s)) != 0))
@@ -124652,7 +124591,6 @@ func X__getpwent_a(tls *TLS, f uintptr, pw uintptr, line uintptr, size uintptr, 
 		*(*int8)(__ccgo_ptr(v4)) = 0
 		(*Tpasswd)(unsafe.Pointer(pw)).Fpw_shell = s
 		break
-		goto _1
 	_1:
 	}
 	_pthread_setcancelstate(tls, *(*int32)(__ccgo_ptr(bp)), uintptr(0))
@@ -124841,7 +124779,6 @@ retry:
 		goto error
 	}
 	return f
-	goto error
 error:
 	;
 	Xfclose(tls, f)
@@ -125394,7 +125331,6 @@ func Xexecl(tls *TLS, path uintptr, argv0 uintptr, va uintptr) (r int32) {
 	*(*uintptr)(unsafe.Add(unsafe.Pointer(argv), i*8)) = UintptrFromInt32(0)
 	_ = ap
 	return Xexecv(tls, path, argv)
-	return r
 }
 
 func Xexecle(tls *TLS, path uintptr, argv0 uintptr, va uintptr) (r int32) {
@@ -125438,7 +125374,6 @@ func Xexecle(tls *TLS, path uintptr, argv0 uintptr, va uintptr) (r int32) {
 	envp = VaUintptr(&ap)
 	_ = ap
 	return Xexecve(tls, path, argv, envp)
-	return r
 }
 
 func Xexeclp(tls *TLS, file uintptr, argv0 uintptr, va uintptr) (r int32) {
@@ -125482,7 +125417,6 @@ func Xexeclp(tls *TLS, file uintptr, argv0 uintptr, va uintptr) (r int32) {
 	*(*uintptr)(unsafe.Add(unsafe.Pointer(argv), i*8)) = UintptrFromInt32(0)
 	_ = ap
 	return Xexecvp(tls, file, argv)
-	return r
 }
 
 func Xexecv(tls *TLS, path uintptr, argv uintptr) (r int32) {
@@ -126259,7 +126193,6 @@ func _fnmatch_internal(tls *TLS, pat uintptr, m Tsize_t, str uintptr, n Tsize_t,
 			goto _1
 		}
 		break
-		goto _1
 	_1:
 	}
 	/* Compute real pat length if it was initially unknown/-1 */
@@ -126823,7 +126756,6 @@ func _expand_tilde(tls *TLS, pat unsafe.Pointer, buf uintptr, pos unsafe.Pointer
 		case 0:
 			goto _7
 		}
-		goto _8
 	_5:
 		;
 		return int32(GLOB_NOSPACE)
@@ -126836,8 +126768,6 @@ func _expand_tilde(tls *TLS, pat unsafe.Pointer, buf uintptr, pos unsafe.Pointer
 		;
 		return int32(GLOB_NOMATCH)
 	_9:
-		;
-	_8:
 		;
 		home = (*(*Tpasswd)(__ccgo_ptr(bp))).Fpw_dir
 	}
@@ -127797,7 +127727,6 @@ func _parse_bracket_terms(tls *TLS, ctx unsafe.Pointer, s uintptr, ls unsafe.Poi
 		goto _1
 	_1:
 	}
-	return r
 }
 
 func _parse_bracket(tls *TLS, ctx unsafe.Pointer, s uintptr) (r Treg_errcode_t) {
@@ -128047,7 +127976,6 @@ func _parse_atom(tls *TLS, ctx unsafe.Pointer, s uintptr) (r Treg_errcode_t) {
 	default:
 		goto _12
 	}
-	goto _13
 _1:
 	;
 	return _parse_bracket(tls, ctx, s+uintptr(1))
@@ -128415,7 +128343,6 @@ func _tre_parse(tls *TLS, ctx unsafe.Pointer) (r Treg_errcode_t) {
 		goto _3
 	_3:
 	}
-	return r
 }
 
 /***********************************************************************
@@ -128623,7 +128550,6 @@ func _tre_add_tags(tls *TLS, mem Ttre_mem_t, stack uintptr, tree uintptr, tnfa u
 		default:
 			goto _9
 		}
-		goto _10
 	_2:
 		;
 		id = _tre_stack_pop_int(tls, stack)
@@ -129822,227 +129748,266 @@ func _tre_compute_nfl(tls *TLS, mem Ttre_mem_t, stack uintptr, tree uintptr) (r 
 	var cat, iter, lit, node, tags, uni uintptr
 	var symbol Ttre_nfl_stack_symbol_t
 	_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ = _status, _status1, _status10, _status11, _status12, _status13, _status14, _status15, _status16, _status17, _status2, _status3, _status4, _status5, _status6, _status7, _status8, _status9, assertions, bottom, cat, iter, lit, node, num_tags, status, symbol, tags, uni
-	bottom = _tre_stack_num_objects(tls, stack)
-	_status = _tre_stack_push_voidptr(tls, stack, tree)
-	if _status != REG_OK {
-		return _status
-	}
-	_status1 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
-	if _status1 != REG_OK {
-		return _status1
-	}
-	for _tre_stack_num_objects(tls, stack) > bottom {
-		symbol = _tre_stack_pop_int(tls, stack)
-		node = _tre_stack_pop_voidptr(tls, stack)
-		switch symbol {
-		case int32(_NFL_RECURSE):
-			switch (*Ttre_ast_node_t)(unsafe.Pointer(node)).Ftype1 {
-			case int32(_LITERAL):
-				lit = (*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj
-				if (*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_min == int64(-int32(4)) {
-					/* Back references: nullable = false, firstpos = {i},
-					   lastpos = {i}. */
-					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = 0
-					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_one(tls, mem, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fposition, 0, int32(TRE_CHAR_MAX), uint64(0), UintptrFromInt32(0), -int32(1))
-					if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
-						return int32(REG_ESPACE)
-					}
-					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_one(tls, mem, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fposition, 0, int32(TRE_CHAR_MAX), uint64(0), UintptrFromInt32(0), int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_max))
-					if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
-						return int32(REG_ESPACE)
-					}
-				} else {
-					if (*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_min < 0 {
-						/* Tags, empty strings, params, and zero width assertions:
-						   nullable = true, firstpos = {}, and lastpos = {}. */
-						(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = int32(1)
-						(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_empty(tls, mem)
-						if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
-							return int32(REG_ESPACE)
-						}
-						(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_empty(tls, mem)
-						if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
-							return int32(REG_ESPACE)
-						}
-					} else {
-						/* Literal at position i: nullable = false, firstpos = {i},
+	{
+		bottom = _tre_stack_num_objects(tls, stack)
+		_status = _tre_stack_push_voidptr(tls, stack, tree)
+		if _status != REG_OK {
+			r = _status
+			goto _1
+		}
+		_status1 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
+		if _status1 != REG_OK {
+			r = _status1
+			goto _1
+		}
+		for _tre_stack_num_objects(tls, stack) > bottom {
+			symbol = _tre_stack_pop_int(tls, stack)
+			node = _tre_stack_pop_voidptr(tls, stack)
+			switch symbol {
+			case int32(_NFL_RECURSE):
+				switch (*Ttre_ast_node_t)(unsafe.Pointer(node)).Ftype1 {
+				case int32(_LITERAL):
+					lit = (*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj
+					if (*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_min == int64(-int32(4)) {
+						/* Back references: nullable = false, firstpos = {i},
 						   lastpos = {i}. */
 						(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = 0
-						(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_one(tls, mem, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fposition, int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_min), int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_max), uint64(0), UintptrFromInt32(0), -int32(1))
+						(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_one(tls, mem, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fposition, 0, int32(TRE_CHAR_MAX), uint64(0), UintptrFromInt32(0), -int32(1))
 						if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
-							return int32(REG_ESPACE)
+							r = int32(REG_ESPACE)
+							goto _1
 						}
-						(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_one(tls, mem, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fposition, int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_min), int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_max), (*Ttre_literal_t)(unsafe.Pointer(lit)).Fclass, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fneg_classes, -int32(1))
+						(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_one(tls, mem, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fposition, 0, int32(TRE_CHAR_MAX), uint64(0), UintptrFromInt32(0), int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_max))
 						if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
-							return int32(REG_ESPACE)
+							r = int32(REG_ESPACE)
+							goto _1
+						}
+					} else {
+						if (*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_min < 0 {
+							/* Tags, empty strings, params, and zero width assertions:
+							   nullable = true, firstpos = {}, and lastpos = {}. */
+							(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = int32(1)
+							(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_empty(tls, mem)
+							if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
+								r = int32(REG_ESPACE)
+								goto _1
+							}
+							(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_empty(tls, mem)
+							if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
+								r = int32(REG_ESPACE)
+								goto _1
+							}
+						} else {
+							/* Literal at position i: nullable = false, firstpos = {i},
+							   lastpos = {i}. */
+							(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = 0
+							(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_one(tls, mem, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fposition, int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_min), int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_max), uint64(0), UintptrFromInt32(0), -int32(1))
+							if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
+								r = int32(REG_ESPACE)
+								goto _1
+							}
+							(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_one(tls, mem, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fposition, int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_min), int32((*Ttre_literal_t)(unsafe.Pointer(lit)).Fcode_max), (*Ttre_literal_t)(unsafe.Pointer(lit)).Fclass, (*Ttre_literal_t)(unsafe.Pointer(lit)).Fneg_classes, -int32(1))
+							if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
+								r = int32(REG_ESPACE)
+								goto _1
+							}
 						}
 					}
+				case int32(_UNION):
+					/* Compute the attributes for the two subtrees, and after that
+					for this node. */
+					_status2 = _tre_stack_push_voidptr(tls, stack, node)
+					if _status2 != REG_OK {
+						r = _status2
+						goto _1
+					}
+					_status3 = _tre_stack_push_int(tls, stack, int32(_NFL_POST_UNION))
+					if _status3 != REG_OK {
+						r = _status3
+						goto _1
+					}
+					_status4 = _tre_stack_push_voidptr(tls, stack, (*Ttre_union_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Fright)
+					if _status4 != REG_OK {
+						r = _status4
+						goto _1
+					}
+					_status5 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
+					if _status5 != REG_OK {
+						r = _status5
+						goto _1
+					}
+					_status6 = _tre_stack_push_voidptr(tls, stack, (*Ttre_union_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Fleft)
+					if _status6 != REG_OK {
+						r = _status6
+						goto _1
+					}
+					_status7 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
+					if _status7 != REG_OK {
+						r = _status7
+						goto _1
+					}
+				case int32(_CATENATION):
+					/* Compute the attributes for the two subtrees, and after that
+					for this node. */
+					_status8 = _tre_stack_push_voidptr(tls, stack, node)
+					if _status8 != REG_OK {
+						r = _status8
+						goto _1
+					}
+					_status9 = _tre_stack_push_int(tls, stack, int32(_NFL_POST_CATENATION))
+					if _status9 != REG_OK {
+						r = _status9
+						goto _1
+					}
+					_status10 = _tre_stack_push_voidptr(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Fright)
+					if _status10 != REG_OK {
+						r = _status10
+						goto _1
+					}
+					_status11 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
+					if _status11 != REG_OK {
+						r = _status11
+						goto _1
+					}
+					_status12 = _tre_stack_push_voidptr(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Fleft)
+					if _status12 != REG_OK {
+						r = _status12
+						goto _1
+					}
+					_status13 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
+					if _status13 != REG_OK {
+						r = _status13
+						goto _1
+					}
+				case int32(_ITERATION):
+					/* Compute the attributes for the subtree, and after that for
+					this node. */
+					_status14 = _tre_stack_push_voidptr(tls, stack, node)
+					if _status14 != REG_OK {
+						r = _status14
+						goto _1
+					}
+					_status15 = _tre_stack_push_int(tls, stack, int32(_NFL_POST_ITERATION))
+					if _status15 != REG_OK {
+						r = _status15
+						goto _1
+					}
+					_status16 = _tre_stack_push_voidptr(tls, stack, (*Ttre_iteration_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Farg)
+					if _status16 != REG_OK {
+						r = _status16
+						goto _1
+					}
+					_status17 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
+					if _status17 != REG_OK {
+						r = _status17
+						goto _1
+					}
+					break
 				}
-			case int32(_UNION):
-				/* Compute the attributes for the two subtrees, and after that
-				for this node. */
-				_status2 = _tre_stack_push_voidptr(tls, stack, node)
-				if _status2 != REG_OK {
-					return _status2
+			case int32(_NFL_POST_UNION):
+				uni = (*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj
+				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = BoolInt32((*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fleft)).Fnullable != 0 || (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fright)).Fnullable != 0)
+				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_union(tls, mem, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fleft)).Ffirstpos, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fright)).Ffirstpos, UintptrFromInt32(0), 0)
+				if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
+					r = int32(REG_ESPACE)
+					goto _1
 				}
-				_status3 = _tre_stack_push_int(tls, stack, int32(_NFL_POST_UNION))
-				if _status3 != REG_OK {
-					return _status3
+				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_union(tls, mem, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fleft)).Flastpos, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fright)).Flastpos, UintptrFromInt32(0), 0)
+				if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
+					r = int32(REG_ESPACE)
+					goto _1
 				}
-				_status4 = _tre_stack_push_voidptr(tls, stack, (*Ttre_union_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Fright)
-				if _status4 != REG_OK {
-					return _status4
+			case int32(_NFL_POST_ITERATION):
+				iter = (*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj
+				if (*Ttre_iteration_t)(unsafe.Pointer(iter)).Fmin == 0 || (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_iteration_t)(unsafe.Pointer(iter)).Farg)).Fnullable != 0 {
+					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = int32(1)
+				} else {
+					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = 0
 				}
-				_status5 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
-				if _status5 != REG_OK {
-					return _status5
+				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_iteration_t)(unsafe.Pointer(iter)).Farg)).Ffirstpos
+				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_iteration_t)(unsafe.Pointer(iter)).Farg)).Flastpos
+			case int32(_NFL_POST_CATENATION):
+				cat = (*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj
+				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = BoolInt32((*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Fnullable != 0 && (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Fnullable != 0)
+				/* Compute firstpos. */
+				if (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Fnullable != 0 {
+					/* The left side matches the empty string.  Make a first pass
+					   with tre_match_empty() to get the number of tags and
+					   parameters. */
+					status = _tre_match_empty(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft, UintptrFromInt32(0), nil, unsafe.Pointer(&num_tags))
+					if status != REG_OK {
+						r = status
+						goto _1
+					}
+					/* Allocate arrays for the tags and parameters. */
+					tags = Xmalloc(tls, uint64(4)*Uint64FromInt32(num_tags+Int32FromInt32(1)))
+					if !(tags != 0) {
+						r = int32(REG_ESPACE)
+						goto _1
+					}
+					*(*int32)(__ccgo_ptr(tags)) = -int32(1)
+					assertions = 0
+					/* Second pass with tre_mach_empty() to get the list of
+					   tags and parameters. */
+					status = _tre_match_empty(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft, tags, unsafe.Pointer(&assertions), nil)
+					if status != REG_OK {
+						Xfree(tls, tags)
+						r = status
+						goto _1
+					}
+					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_union(tls, mem, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Ffirstpos, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Ffirstpos, tags, assertions)
+					Xfree(tls, tags)
+					if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
+						r = int32(REG_ESPACE)
+						goto _1
+					}
+				} else {
+					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Ffirstpos
 				}
-				_status6 = _tre_stack_push_voidptr(tls, stack, (*Ttre_union_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Fleft)
-				if _status6 != REG_OK {
-					return _status6
+				/* Compute lastpos. */
+				if (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Fnullable != 0 {
+					/* The right side matches the empty string.  Make a first pass
+					   with tre_match_empty() to get the number of tags and
+					   parameters. */
+					status = _tre_match_empty(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright, UintptrFromInt32(0), nil, unsafe.Pointer(&num_tags))
+					if status != REG_OK {
+						r = status
+						goto _1
+					}
+					/* Allocate arrays for the tags and parameters. */
+					tags = Xmalloc(tls, uint64(4)*Uint64FromInt32(num_tags+Int32FromInt32(1)))
+					if !(tags != 0) {
+						r = int32(REG_ESPACE)
+						goto _1
+					}
+					*(*int32)(__ccgo_ptr(tags)) = -int32(1)
+					assertions = 0
+					/* Second pass with tre_mach_empty() to get the list of
+					   tags and parameters. */
+					status = _tre_match_empty(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright, tags, unsafe.Pointer(&assertions), nil)
+					if status != REG_OK {
+						Xfree(tls, tags)
+						r = status
+						goto _1
+					}
+					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_union(tls, mem, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Flastpos, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Flastpos, tags, assertions)
+					Xfree(tls, tags)
+					if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
+						r = int32(REG_ESPACE)
+						goto _1
+					}
+				} else {
+					(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Flastpos
 				}
-				_status7 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
-				if _status7 != REG_OK {
-					return _status7
-				}
-			case int32(_CATENATION):
-				/* Compute the attributes for the two subtrees, and after that
-				for this node. */
-				_status8 = _tre_stack_push_voidptr(tls, stack, node)
-				if _status8 != REG_OK {
-					return _status8
-				}
-				_status9 = _tre_stack_push_int(tls, stack, int32(_NFL_POST_CATENATION))
-				if _status9 != REG_OK {
-					return _status9
-				}
-				_status10 = _tre_stack_push_voidptr(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Fright)
-				if _status10 != REG_OK {
-					return _status10
-				}
-				_status11 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
-				if _status11 != REG_OK {
-					return _status11
-				}
-				_status12 = _tre_stack_push_voidptr(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Fleft)
-				if _status12 != REG_OK {
-					return _status12
-				}
-				_status13 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
-				if _status13 != REG_OK {
-					return _status13
-				}
-			case int32(_ITERATION):
-				/* Compute the attributes for the subtree, and after that for
-				this node. */
-				_status14 = _tre_stack_push_voidptr(tls, stack, node)
-				if _status14 != REG_OK {
-					return _status14
-				}
-				_status15 = _tre_stack_push_int(tls, stack, int32(_NFL_POST_ITERATION))
-				if _status15 != REG_OK {
-					return _status15
-				}
-				_status16 = _tre_stack_push_voidptr(tls, stack, (*Ttre_iteration_t)(unsafe.Pointer((*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj)).Farg)
-				if _status16 != REG_OK {
-					return _status16
-				}
-				_status17 = _tre_stack_push_int(tls, stack, int32(_NFL_RECURSE))
-				if _status17 != REG_OK {
-					return _status17
-				}
+			default:
 				break
 			}
-		case int32(_NFL_POST_UNION):
-			uni = (*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj
-			(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = BoolInt32((*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fleft)).Fnullable != 0 || (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fright)).Fnullable != 0)
-			(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_union(tls, mem, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fleft)).Ffirstpos, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fright)).Ffirstpos, UintptrFromInt32(0), 0)
-			if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
-				return int32(REG_ESPACE)
-			}
-			(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_union(tls, mem, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fleft)).Flastpos, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_union_t)(unsafe.Pointer(uni)).Fright)).Flastpos, UintptrFromInt32(0), 0)
-			if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
-				return int32(REG_ESPACE)
-			}
-		case int32(_NFL_POST_ITERATION):
-			iter = (*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj
-			if (*Ttre_iteration_t)(unsafe.Pointer(iter)).Fmin == 0 || (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_iteration_t)(unsafe.Pointer(iter)).Farg)).Fnullable != 0 {
-				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = int32(1)
-			} else {
-				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = 0
-			}
-			(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_iteration_t)(unsafe.Pointer(iter)).Farg)).Ffirstpos
-			(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_iteration_t)(unsafe.Pointer(iter)).Farg)).Flastpos
-		case int32(_NFL_POST_CATENATION):
-			cat = (*Ttre_ast_node_t)(unsafe.Pointer(node)).Fobj
-			(*Ttre_ast_node_t)(unsafe.Pointer(node)).Fnullable = BoolInt32((*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Fnullable != 0 && (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Fnullable != 0)
-			/* Compute firstpos. */
-			if (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Fnullable != 0 {
-				/* The left side matches the empty string.  Make a first pass
-				   with tre_match_empty() to get the number of tags and
-				   parameters. */
-				status = _tre_match_empty(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft, UintptrFromInt32(0), nil, unsafe.Pointer(&num_tags))
-				if status != REG_OK {
-					return status
-				}
-				/* Allocate arrays for the tags and parameters. */
-				tags = Xmalloc(tls, uint64(4)*Uint64FromInt32(num_tags+Int32FromInt32(1)))
-				if !(tags != 0) {
-					return int32(REG_ESPACE)
-				}
-				*(*int32)(__ccgo_ptr(tags)) = -int32(1)
-				assertions = 0
-				/* Second pass with tre_mach_empty() to get the list of
-				   tags and parameters. */
-				status = _tre_match_empty(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft, tags, unsafe.Pointer(&assertions), nil)
-				if status != REG_OK {
-					Xfree(tls, tags)
-					return status
-				}
-				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = _tre_set_union(tls, mem, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Ffirstpos, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Ffirstpos, tags, assertions)
-				Xfree(tls, tags)
-				if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos != 0) {
-					return int32(REG_ESPACE)
-				}
-			} else {
-				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Ffirstpos = (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Ffirstpos
-			}
-			/* Compute lastpos. */
-			if (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Fnullable != 0 {
-				/* The right side matches the empty string.  Make a first pass
-				   with tre_match_empty() to get the number of tags and
-				   parameters. */
-				status = _tre_match_empty(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright, UintptrFromInt32(0), nil, unsafe.Pointer(&num_tags))
-				if status != REG_OK {
-					return status
-				}
-				/* Allocate arrays for the tags and parameters. */
-				tags = Xmalloc(tls, uint64(4)*Uint64FromInt32(num_tags+Int32FromInt32(1)))
-				if !(tags != 0) {
-					return int32(REG_ESPACE)
-				}
-				*(*int32)(__ccgo_ptr(tags)) = -int32(1)
-				assertions = 0
-				/* Second pass with tre_mach_empty() to get the list of
-				   tags and parameters. */
-				status = _tre_match_empty(tls, stack, (*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright, tags, unsafe.Pointer(&assertions), nil)
-				if status != REG_OK {
-					Xfree(tls, tags)
-					return status
-				}
-				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = _tre_set_union(tls, mem, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fleft)).Flastpos, (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Flastpos, tags, assertions)
-				Xfree(tls, tags)
-				if !((*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos != 0) {
-					return int32(REG_ESPACE)
-				}
-			} else {
-				(*Ttre_ast_node_t)(unsafe.Pointer(node)).Flastpos = (*Ttre_ast_node_t)(unsafe.Pointer((*Ttre_catenation_t)(unsafe.Pointer(cat)).Fright)).Flastpos
-			}
-		default:
-			break
 		}
+		r = REG_OK
+		goto _1
 	}
-	return REG_OK
+_1:
+	return r
 }
 
 // C documentation
@@ -130522,7 +130487,6 @@ func Xregcomp(tls *TLS, preg uintptr, regex uintptr, cflags int32) (r int32) {
 	Xfree(tls, offs)
 	(*Tregex_t)(unsafe.Pointer(preg)).F__opaque = tnfa
 	return REG_OK
-	goto error_exit
 error_exit:
 	;
 	/* Free everything that was allocated and return the error code. */
@@ -134119,7 +134083,6 @@ func X__stdio_write(tls *TLS, f uintptr, buf uintptr, len1 Tsize_t) (r Tsize_t) 
 		goto _1
 	_1:
 	}
-	return r
 }
 
 func X__stdout_write(tls *TLS, f uintptr, buf uintptr, len1 Tsize_t) (r Tsize_t) {
@@ -135329,7 +135292,6 @@ func _cookieread(tls *TLS, f uintptr, buf uintptr, len1 Tsize_t) (r Tsize_t) {
 	*(*uintptr)(unsafe.Pointer(v3)) = *(*uintptr)(unsafe.Pointer(v3)) + 1
 	*(*uint8)(__ccgo_ptr(buf + uintptr(v1))) = *(*uint8)(__ccgo_ptr(v2))
 	return readlen
-	goto bail
 bail:
 	;
 	if ret == 0 {
@@ -135819,7 +135781,6 @@ func Xfreopen(tls *TLS, filename uintptr, mode uintptr, f uintptr) (r uintptr) {
 		___unlockfile(tls, f)
 	}
 	return f
-	goto fail2
 fail2:
 	;
 	Xfclose(tls, f2)
@@ -139041,7 +139002,6 @@ func _printf_core(tls *TLS, f uintptr, fmt uintptr, ap unsafe.Pointer, nl_arg un
 		}
 		p = int32(v34)
 		goto _30
-		goto narrow_c
 	narrow_c:
 		;
 	_17:
@@ -139226,12 +139186,10 @@ func _printf_core(tls *TLS, f uintptr, fmt uintptr, ap unsafe.Pointer, nl_arg un
 		goto inval
 	}
 	return int32(1)
-	goto inval
 inval:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EINVAL)
 	return -int32(1)
-	goto overflow
 overflow:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EOVERFLOW)
@@ -140578,12 +140536,10 @@ func _wprintf_core(tls *TLS, f uintptr, fmt uintptr, ap unsafe.Pointer, nl_arg u
 		return -int32(1)
 	}
 	return int32(1)
-	goto inval
 inval:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EINVAL)
 	return -int32(1)
-	goto overflow
 overflow:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EOVERFLOW)
@@ -143191,21 +143147,6 @@ func ___musl_memcpy(tls *TLS, dest uintptr, src uintptr, n Tsize_t) (r uintptr) 
 		*(*uint8)(__ccgo_ptr(d)) = *(*uint8)(__ccgo_ptr(s))
 	}
 	return dest
-	for {
-		if !(n != 0) {
-			break
-		}
-		v2 = d
-		d = d + 1
-		v3 = s
-		s = s + 1
-		*(*uint8)(__ccgo_ptr(v2)) = *(*uint8)(__ccgo_ptr(v3))
-		goto _84
-	_84:
-		;
-		n = n - 1
-	}
-	return dest
 }
 
 func _twobyte_memmem(tls *TLS, h uintptr, k Tsize_t, n uintptr) (r uintptr) {
@@ -143463,7 +143404,6 @@ func _twoway_memmem(tls *TLS, h uintptr, z uintptr, n uintptr, l Tsize_t) (r uin
 		goto _9
 	_9:
 	}
-	return r
 }
 
 func Xmemmem(tls *TLS, h0 uintptr, k Tsize_t, n0 uintptr, l Tsize_t) (r uintptr) {
@@ -144281,7 +144221,6 @@ func Xstrlcpy(tls *TLS, d uintptr, s uintptr, n Tsize_t) (r Tsize_t) {
 finish:
 	;
 	return Uint64FromInt64(int64(d)-int64(d0)) + _strlen(tls, s)
-	return r
 }
 
 const ALIGN6 = 8
@@ -144821,7 +144760,6 @@ func _twoway_strstr(tls *TLS, h uintptr, n uintptr) (r uintptr) {
 		goto _9
 	_9:
 	}
-	return r
 }
 
 func Xstrstr(tls *TLS, h uintptr, n uintptr) (r uintptr) {
@@ -145542,7 +145480,6 @@ func _twoway_wcsstr(tls *TLS, h uintptr, n uintptr) (r uintptr) {
 		goto _9
 	_9:
 	}
-	return r
 }
 
 func Xwcsstr(tls *TLS, h uintptr, n uintptr) (r uintptr) {
@@ -146380,7 +146317,6 @@ func Xsem_open(tls *TLS, name uintptr, flags int32, va uintptr) (r uintptr) {
 	___unlock(tls, uintptr(unsafe.Pointer(&_lock4)))
 	_pthread_setcancelstate(tls, *(*int32)(__ccgo_ptr(bp)), uintptr(0))
 	return map1
-	goto fail
 fail:
 	;
 	_pthread_setcancelstate(tls, *(*int32)(__ccgo_ptr(bp)), uintptr(0))
@@ -147226,7 +147162,6 @@ func _days_in_month1(tls *TLS, m int32, is_leap int32) (r int32) {
 	} else {
 		return int32(30) + int32(0xad5)>>(m-int32(1))&int32(1)
 	}
-	return r
 }
 
 /* Convert a POSIX DST rule plus year to seconds since epoch. */
@@ -147322,7 +147257,6 @@ func X__secs_to_zone(tls *TLS, t int64, local int32, isdst uintptr, offset uintp
 		}
 		goto dst
 	}
-	goto std
 std:
 	;
 	*(*int32)(__ccgo_ptr(isdst)) = 0
@@ -147333,7 +147267,6 @@ std:
 	*(*uintptr)(__ccgo_ptr(zonename)) = Xtzname[0]
 	___unlock(tls, uintptr(unsafe.Pointer(&_lock5)))
 	return
-	goto dst
 dst:
 	;
 	*(*int32)(__ccgo_ptr(isdst)) = int32(1)
@@ -147840,7 +147773,6 @@ func Xmktime(tls *TLS, tm uintptr) (r Ttime_t) {
 	}
 	*(*Ttm)(__ccgo_ptr(tm)) = *(*Ttm)(__ccgo_ptr(bp))
 	return t
-	goto error
 error:
 	;
 	*(*int32)(__ccgo_ptr(X__errno_location(tls))) = int32(EOVERFLOW)
@@ -148116,7 +148048,6 @@ func ___strftime_fmt_1__ccgo_gp(tls *TLS, s uintptr, l unsafe.Pointer, f int32, 
 	default:
 		return uintptr(0)
 	}
-	goto number
 number:
 	;
 	if pad != 0 {
@@ -148136,7 +148067,6 @@ number:
 		break
 	}
 	return s
-	goto nl_strcat
 nl_strcat:
 	;
 	fmt = X__nl_langinfo_l(tls, item, loc)
@@ -148145,7 +148075,6 @@ string:
 	;
 	*(*Tsize_t)(l) = _strlen(tls, fmt)
 	return fmt
-	goto nl_strftime
 nl_strftime:
 	;
 	fmt = X__nl_langinfo_l(tls, item, loc)
@@ -148344,428 +148273,441 @@ func Xstrptime(tls *TLS, s uintptr, f uintptr, tm uintptr) (r uintptr) {
 	var _ /* new_f at bp+16 */ uintptr
 	var _ /* relyear at bp+8 */ int32
 	_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ = adj, dest, ex, i, len1, min, neg, range1, w, want_century, v1, v2, v5, v6, v8, v9
-	want_century = 0
-	*(*int32)(__ccgo_ptr(bp + 4)) = 0
-	*(*int32)(__ccgo_ptr(bp + 8)) = 0
-	for *(*int8)(__ccgo_ptr(f)) != 0 {
-		if int32(*(*int8)(__ccgo_ptr(f))) != int32('%') {
-			v1 = int32(*(*int8)(__ccgo_ptr(f)))
-			v2 = BoolInt32(v1 == int32(' ') || Uint32FromInt32(v1)-uint32('\t') < uint32(5))
-			goto _3
-		_3:
-			if v2 != 0 {
-				for {
-					if v8 = *(*int8)(__ccgo_ptr(s)) != 0; v8 {
-						v5 = int32(*(*int8)(__ccgo_ptr(s)))
-						v6 = BoolInt32(v5 == int32(' ') || Uint32FromInt32(v5)-uint32('\t') < uint32(5))
-						goto _7
-					_7:
-					}
-					if !(v8 && v6 != 0) {
-						break
-					}
-					goto _4
-				_4:
-					;
-					s = s + 1
-				}
-			} else {
-				if int32(*(*int8)(__ccgo_ptr(s))) != int32(*(*int8)(__ccgo_ptr(f))) {
-					return uintptr(0)
-				} else {
-					s = s + 1
-				}
-			}
-			f = f + 1
-			continue
-		}
-		f = f + 1
-		if int32(*(*int8)(__ccgo_ptr(f))) == int32('+') {
-			f = f + 1
-		}
-		if BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(f)))-uint32('0') < uint32(10)) != 0 {
-			w = Int32FromUint64(Xstrtoul(tls, f, bp+16, int32(10)))
-			f = *(*uintptr)(__ccgo_ptr(bp + 16))
-		} else {
-			w = -int32(1)
-		}
-		adj = 0
-		v9 = f
-		f = f + 1
-		switch int32(*(*int8)(__ccgo_ptr(v9))) {
-		case int32('A'):
-			goto _10
-		case int32('a'):
-			goto _11
-		case int32('h'):
-			goto _12
-		case int32('B'):
-			goto _13
-		case int32('b'):
-			goto _14
-		case int32('c'):
-			goto _15
-		case int32('C'):
-			goto _16
-		case int32('e'):
-			goto _17
-		case int32('d'):
-			goto _18
-		case int32('D'):
-			goto _19
-		case int32('H'):
-			goto _20
-		case int32('I'):
-			goto _21
-		case int32('j'):
-			goto _22
-		case int32('m'):
-			goto _23
-		case int32('M'):
-			goto _24
-		case int32('t'):
-			goto _25
-		case int32('n'):
-			goto _26
-		case int32('p'):
-			goto _27
-		case int32('r'):
-			goto _28
-		case int32('R'):
-			goto _29
-		case int32('S'):
-			goto _30
-		case int32('T'):
-			goto _31
-		case int32('W'):
-			goto _32
-		case int32('U'):
-			goto _33
-		case int32('w'):
-			goto _34
-		case int32('x'):
-			goto _35
-		case int32('X'):
-			goto _36
-		case int32('y'):
-			goto _37
-		case int32('Y'):
-			goto _38
-		case int32('%'):
-			goto _39
-		default:
-			goto _40
-		}
-		goto _41
-	_11:
-		;
-	_10:
-		;
-		dest = tm + 24
-		min = int32(ABDAY_1)
-		range1 = int32(7)
-		goto symbolic_range
-	_14:
-		;
-	_13:
-		;
-	_12:
-		;
-		dest = tm + 16
-		min = int32(ABMON_1)
-		range1 = int32(12)
-		goto symbolic_range
-	_15:
-		;
-		s = Xstrptime(tls, s, Xnl_langinfo(tls, int32(D_T_FMT)), tm)
-		if !(s != 0) {
-			return uintptr(0)
-		}
-		goto _41
-	_16:
-		;
-		dest = bp + 4
-		if w < 0 {
-			w = int32(2)
-		}
-		want_century = want_century | int32(2)
-		goto numeric_digits
-	_18:
-		;
-	_17:
-		;
-		dest = tm + 12
-		min = int32(1)
-		range1 = int32(31)
-		goto numeric_range
-	_19:
-		;
-		s = Xstrptime(tls, s, __ccgo_ts+1657, tm)
-		if !(s != 0) {
-			return uintptr(0)
-		}
-		goto _41
-	_20:
-		;
-		dest = tm + 8
-		min = 0
-		range1 = int32(24)
-		goto numeric_range
-	_21:
-		;
-		dest = tm + 8
-		min = int32(1)
-		range1 = int32(12)
-		goto numeric_range
-	_22:
-		;
-		dest = tm + 28
-		min = int32(1)
-		range1 = int32(366)
-		adj = int32(1)
-		goto numeric_range
-	_23:
-		;
-		dest = tm + 16
-		min = int32(1)
-		range1 = int32(12)
-		adj = int32(1)
-		goto numeric_range
-	_24:
-		;
-		dest = tm + 4
-		min = 0
-		range1 = int32(60)
-		goto numeric_range
-	_26:
-		;
-	_25:
-		;
-	_44:
-		;
-		if v8 = *(*int8)(__ccgo_ptr(s)) != 0; v8 {
-			v1 = int32(*(*int8)(__ccgo_ptr(s)))
-			v2 = BoolInt32(v1 == int32(' ') || Uint32FromInt32(v1)-uint32('\t') < uint32(5))
-			goto _47
-		_47:
-		}
-		if !(v8 && v2 != 0) {
-			goto _42
-		}
-		goto _43
-	_43:
-		;
-		s = s + 1
-		goto _44
-		goto _42
-	_42:
-		;
-		goto _41
-	_27:
-		;
-		ex = Xnl_langinfo(tls, int32(AM_STR))
-		len1 = _strlen(tls, ex)
-		if !(Xstrncasecmp(tls, s, ex, len1) != 0) {
-			*(*int32)(__ccgo_ptr(tm + 8)) %= int32(12)
-			s = s + uintptr(len1)
-			goto _41
-		}
-		ex = Xnl_langinfo(tls, int32(PM_STR))
-		len1 = _strlen(tls, ex)
-		if !(Xstrncasecmp(tls, s, ex, len1) != 0) {
-			*(*int32)(__ccgo_ptr(tm + 8)) %= int32(12)
-			*(*int32)(__ccgo_ptr(tm + 8)) += int32(12)
-			s = s + uintptr(len1)
-			goto _41
-		}
-		return uintptr(0)
-	_28:
-		;
-		s = Xstrptime(tls, s, Xnl_langinfo(tls, int32(T_FMT_AMPM)), tm)
-		if !(s != 0) {
-			return uintptr(0)
-		}
-		goto _41
-	_29:
-		;
-		s = Xstrptime(tls, s, __ccgo_ts+1675, tm)
-		if !(s != 0) {
-			return uintptr(0)
-		}
-		goto _41
-	_30:
-		;
-		dest = tm
-		min = 0
-		range1 = int32(61)
-		goto numeric_range
-	_31:
-		;
-		s = Xstrptime(tls, s, __ccgo_ts+1681, tm)
-		if !(s != 0) {
-			return uintptr(0)
-		}
-		goto _41
-	_33:
-		;
-	_32:
-		;
-		/* Throw away result, for now. (FIXME?) */
-		dest = bp
-		min = 0
-		range1 = int32(54)
-		goto numeric_range
-	_34:
-		;
-		dest = tm + 24
-		min = 0
-		range1 = int32(7)
-		goto numeric_range
-	_35:
-		;
-		s = Xstrptime(tls, s, Xnl_langinfo(tls, int32(D_FMT)), tm)
-		if !(s != 0) {
-			return uintptr(0)
-		}
-		goto _41
-	_36:
-		;
-		s = Xstrptime(tls, s, Xnl_langinfo(tls, int32(T_FMT)), tm)
-		if !(s != 0) {
-			return uintptr(0)
-		}
-		goto _41
-	_37:
-		;
-		dest = bp + 8
-		w = int32(2)
-		want_century = want_century | int32(1)
-		goto numeric_digits
-	_38:
-		;
-		dest = tm + 20
-		if w < 0 {
-			w = int32(4)
-		}
-		adj = int32(1900)
+	{
 		want_century = 0
-		goto numeric_digits
-	_39:
-		;
-		v9 = s
-		s = s + 1
-		if int32(*(*int8)(__ccgo_ptr(v9))) != int32('%') {
-			return uintptr(0)
-		}
-		goto _41
-	_40:
-		;
-		return uintptr(0)
-		goto numeric_range
-	numeric_range:
-		;
-		if !(BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(s)))-Uint32FromUint8('0') < Uint32FromInt32(10)) != 0) {
-			return uintptr(0)
-		}
-		*(*int32)(__ccgo_ptr(dest)) = 0
-		i = int32(1)
-		for {
-			if !(i <= min+range1 && BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(s)))-uint32('0') < uint32(10)) != 0) {
-				break
+		*(*int32)(__ccgo_ptr(bp + 4)) = 0
+		*(*int32)(__ccgo_ptr(bp + 8)) = 0
+		for *(*int8)(__ccgo_ptr(f)) != 0 {
+			if int32(*(*int8)(__ccgo_ptr(f))) != int32('%') {
+				v1 = int32(*(*int8)(__ccgo_ptr(f)))
+				v2 = BoolInt32(v1 == int32(' ') || Uint32FromInt32(v1)-uint32('\t') < uint32(5))
+				goto _4
+			_4:
+				if v2 != 0 {
+					for {
+						if v8 = *(*int8)(__ccgo_ptr(s)) != 0; v8 {
+							v5 = int32(*(*int8)(__ccgo_ptr(s)))
+							v6 = BoolInt32(v5 == int32(' ') || Uint32FromInt32(v5)-uint32('\t') < uint32(5))
+							goto _8
+						_8:
+						}
+						if !(v8 && v6 != 0) {
+							break
+						}
+						goto _5
+					_5:
+						;
+						s = s + 1
+					}
+				} else {
+					if int32(*(*int8)(__ccgo_ptr(s))) != int32(*(*int8)(__ccgo_ptr(f))) {
+						r = uintptr(0)
+						goto _1
+					} else {
+						s = s + 1
+					}
+				}
+				f = f + 1
+				continue
 			}
-			v9 = s
-			s = s + 1
-			*(*int32)(__ccgo_ptr(dest)) = *(*int32)(__ccgo_ptr(dest))*int32(10) + int32(*(*int8)(__ccgo_ptr(v9))) - int32('0')
-			goto _50
-		_50:
+			f = f + 1
+			if int32(*(*int8)(__ccgo_ptr(f))) == int32('+') {
+				f = f + 1
+			}
+			if BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(f)))-uint32('0') < uint32(10)) != 0 {
+				w = Int32FromUint64(Xstrtoul(tls, f, bp+16, int32(10)))
+				f = *(*uintptr)(__ccgo_ptr(bp + 16))
+			} else {
+				w = -int32(1)
+			}
+			adj = 0
+			v9 = f
+			f = f + 1
+			switch int32(*(*int8)(__ccgo_ptr(v9))) {
+			case int32('A'):
+				goto _11
+			case int32('a'):
+				goto _12
+			case int32('h'):
+				goto _13
+			case int32('B'):
+				goto _14
+			case int32('b'):
+				goto _15
+			case int32('c'):
+				goto _16
+			case int32('C'):
+				goto _17
+			case int32('e'):
+				goto _18
+			case int32('d'):
+				goto _19
+			case int32('D'):
+				goto _20
+			case int32('H'):
+				goto _21
+			case int32('I'):
+				goto _22
+			case int32('j'):
+				goto _23
+			case int32('m'):
+				goto _24
+			case int32('M'):
+				goto _25
+			case int32('t'):
+				goto _26
+			case int32('n'):
+				goto _27
+			case int32('p'):
+				goto _28
+			case int32('r'):
+				goto _29
+			case int32('R'):
+				goto _30
+			case int32('S'):
+				goto _31
+			case int32('T'):
+				goto _32
+			case int32('W'):
+				goto _33
+			case int32('U'):
+				goto _34
+			case int32('w'):
+				goto _35
+			case int32('x'):
+				goto _36
+			case int32('X'):
+				goto _37
+			case int32('y'):
+				goto _38
+			case int32('Y'):
+				goto _39
+			case int32('%'):
+				goto _40
+			default:
+				goto _41
+			}
+		_12:
 			;
-			i = i * int32(10)
-		}
-		if Uint32FromInt32(*(*int32)(__ccgo_ptr(dest))-min) >= Uint32FromInt32(range1) {
-			return uintptr(0)
-		}
-		*(*int32)(__ccgo_ptr(dest)) -= adj
-		switch int64(dest) - int64(tm) {
-		case Int64FromUint64(uint64(UintptrFromInt32(0) + 28)):
-		}
-		goto update
-		goto numeric_digits
-	numeric_digits:
-		;
-		neg = 0
-		if int32(*(*int8)(__ccgo_ptr(s))) == int32('+') {
-			s = s + 1
-		} else {
-			if int32(*(*int8)(__ccgo_ptr(s))) == int32('-') {
-				neg = int32(1)
-				s = s + 1
-			}
-		}
-		if !(BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(s)))-Uint32FromUint8('0') < Uint32FromInt32(10)) != 0) {
-			return uintptr(0)
-		}
-		v1 = Int32FromInt32(0)
-		i = v1
-		*(*int32)(__ccgo_ptr(dest)) = v1
-		for {
-			if !(i < w && BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(s)))-uint32('0') < uint32(10)) != 0) {
-				break
-			}
-			v9 = s
-			s = s + 1
-			*(*int32)(__ccgo_ptr(dest)) = *(*int32)(__ccgo_ptr(dest))*int32(10) + int32(*(*int8)(__ccgo_ptr(v9))) - int32('0')
-			goto _52
-		_52:
+		_11:
 			;
-			i = i + 1
-		}
-		if neg != 0 {
-			*(*int32)(__ccgo_ptr(dest)) = -*(*int32)(__ccgo_ptr(dest))
-		}
-		*(*int32)(__ccgo_ptr(dest)) -= adj
-		goto update
-		goto symbolic_range
-	symbolic_range:
-		;
-		i = int32(2)*range1 - int32(1)
-		for {
-			if !(i >= 0) {
-				break
+			dest = tm + 24
+			min = int32(ABDAY_1)
+			range1 = int32(7)
+			goto symbolic_range
+		_15:
+			;
+		_14:
+			;
+		_13:
+			;
+			dest = tm + 16
+			min = int32(ABMON_1)
+			range1 = int32(12)
+			goto symbolic_range
+		_16:
+			;
+			s = Xstrptime(tls, s, Xnl_langinfo(tls, int32(D_T_FMT)), tm)
+			if !(s != 0) {
+				r = uintptr(0)
+				goto _1
 			}
-			ex = Xnl_langinfo(tls, min+i)
+			goto _42
+		_17:
+			;
+			dest = bp + 4
+			if w < 0 {
+				w = int32(2)
+			}
+			want_century = want_century | int32(2)
+			goto numeric_digits
+		_19:
+			;
+		_18:
+			;
+			dest = tm + 12
+			min = int32(1)
+			range1 = int32(31)
+			goto numeric_range
+		_20:
+			;
+			s = Xstrptime(tls, s, __ccgo_ts+1657, tm)
+			if !(s != 0) {
+				r = uintptr(0)
+				goto _1
+			}
+			goto _42
+		_21:
+			;
+			dest = tm + 8
+			min = 0
+			range1 = int32(24)
+			goto numeric_range
+		_22:
+			;
+			dest = tm + 8
+			min = int32(1)
+			range1 = int32(12)
+			goto numeric_range
+		_23:
+			;
+			dest = tm + 28
+			min = int32(1)
+			range1 = int32(366)
+			adj = int32(1)
+			goto numeric_range
+		_24:
+			;
+			dest = tm + 16
+			min = int32(1)
+			range1 = int32(12)
+			adj = int32(1)
+			goto numeric_range
+		_25:
+			;
+			dest = tm + 4
+			min = 0
+			range1 = int32(60)
+			goto numeric_range
+		_27:
+			;
+		_26:
+			;
+		_45:
+			;
+			if v8 = *(*int8)(__ccgo_ptr(s)) != 0; v8 {
+				v1 = int32(*(*int8)(__ccgo_ptr(s)))
+				v2 = BoolInt32(v1 == int32(' ') || Uint32FromInt32(v1)-uint32('\t') < uint32(5))
+				goto _48
+			_48:
+			}
+			if !(v8 && v2 != 0) {
+				goto _43
+			}
+			goto _44
+		_44:
+			;
+			s = s + 1
+			goto _45
+		_43:
+			;
+			goto _42
+		_28:
+			;
+			ex = Xnl_langinfo(tls, int32(AM_STR))
 			len1 = _strlen(tls, ex)
-			if Xstrncasecmp(tls, s, ex, len1) != 0 {
-				goto _55
+			if !(Xstrncasecmp(tls, s, ex, len1) != 0) {
+				*(*int32)(__ccgo_ptr(tm + 8)) %= int32(12)
+				s = s + uintptr(len1)
+				goto _42
 			}
-			s = s + uintptr(len1)
-			*(*int32)(__ccgo_ptr(dest)) = i % range1
-			break
-			goto _55
-		_55:
+			ex = Xnl_langinfo(tls, int32(PM_STR))
+			len1 = _strlen(tls, ex)
+			if !(Xstrncasecmp(tls, s, ex, len1) != 0) {
+				*(*int32)(__ccgo_ptr(tm + 8)) %= int32(12)
+				*(*int32)(__ccgo_ptr(tm + 8)) += int32(12)
+				s = s + uintptr(len1)
+				goto _42
+			}
+			r = uintptr(0)
+			goto _1
+		_29:
 			;
-			i = i - 1
+			s = Xstrptime(tls, s, Xnl_langinfo(tls, int32(T_FMT_AMPM)), tm)
+			if !(s != 0) {
+				r = uintptr(0)
+				goto _1
+			}
+			goto _42
+		_30:
+			;
+			s = Xstrptime(tls, s, __ccgo_ts+1675, tm)
+			if !(s != 0) {
+				r = uintptr(0)
+				goto _1
+			}
+			goto _42
+		_31:
+			;
+			dest = tm
+			min = 0
+			range1 = int32(61)
+			goto numeric_range
+		_32:
+			;
+			s = Xstrptime(tls, s, __ccgo_ts+1681, tm)
+			if !(s != 0) {
+				r = uintptr(0)
+				goto _1
+			}
+			goto _42
+		_34:
+			;
+		_33:
+			;
+			/* Throw away result, for now. (FIXME?) */
+			dest = bp
+			min = 0
+			range1 = int32(54)
+			goto numeric_range
+		_35:
+			;
+			dest = tm + 24
+			min = 0
+			range1 = int32(7)
+			goto numeric_range
+		_36:
+			;
+			s = Xstrptime(tls, s, Xnl_langinfo(tls, int32(D_FMT)), tm)
+			if !(s != 0) {
+				r = uintptr(0)
+				goto _1
+			}
+			goto _42
+		_37:
+			;
+			s = Xstrptime(tls, s, Xnl_langinfo(tls, int32(T_FMT)), tm)
+			if !(s != 0) {
+				r = uintptr(0)
+				goto _1
+			}
+			goto _42
+		_38:
+			;
+			dest = bp + 8
+			w = int32(2)
+			want_century = want_century | int32(1)
+			goto numeric_digits
+		_39:
+			;
+			dest = tm + 20
+			if w < 0 {
+				w = int32(4)
+			}
+			adj = int32(1900)
+			want_century = 0
+			goto numeric_digits
+		_40:
+			;
+			v9 = s
+			s = s + 1
+			if int32(*(*int8)(__ccgo_ptr(v9))) != int32('%') {
+				r = uintptr(0)
+				goto _1
+			}
+			goto _42
+		_41:
+			;
+			r = uintptr(0)
+			goto _1
+		numeric_range:
+			;
+			if !(BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(s)))-Uint32FromUint8('0') < Uint32FromInt32(10)) != 0) {
+				r = uintptr(0)
+				goto _1
+			}
+			*(*int32)(__ccgo_ptr(dest)) = 0
+			i = int32(1)
+			for {
+				if !(i <= min+range1 && BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(s)))-uint32('0') < uint32(10)) != 0) {
+					break
+				}
+				v9 = s
+				s = s + 1
+				*(*int32)(__ccgo_ptr(dest)) = *(*int32)(__ccgo_ptr(dest))*int32(10) + int32(*(*int8)(__ccgo_ptr(v9))) - int32('0')
+				goto _51
+			_51:
+				;
+				i = i * int32(10)
+			}
+			if Uint32FromInt32(*(*int32)(__ccgo_ptr(dest))-min) >= Uint32FromInt32(range1) {
+				r = uintptr(0)
+				goto _1
+			}
+			*(*int32)(__ccgo_ptr(dest)) -= adj
+			switch int64(dest) - int64(tm) {
+			case Int64FromUint64(uint64(UintptrFromInt32(0) + 28)):
+			}
+			goto update
+		numeric_digits:
+			;
+			neg = 0
+			if int32(*(*int8)(__ccgo_ptr(s))) == int32('+') {
+				s = s + 1
+			} else {
+				if int32(*(*int8)(__ccgo_ptr(s))) == int32('-') {
+					neg = int32(1)
+					s = s + 1
+				}
+			}
+			if !(BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(s)))-Uint32FromUint8('0') < Uint32FromInt32(10)) != 0) {
+				r = uintptr(0)
+				goto _1
+			}
+			v1 = Int32FromInt32(0)
+			i = v1
+			*(*int32)(__ccgo_ptr(dest)) = v1
+			for {
+				if !(i < w && BoolInt32(Uint32FromInt8(*(*int8)(__ccgo_ptr(s)))-uint32('0') < uint32(10)) != 0) {
+					break
+				}
+				v9 = s
+				s = s + 1
+				*(*int32)(__ccgo_ptr(dest)) = *(*int32)(__ccgo_ptr(dest))*int32(10) + int32(*(*int8)(__ccgo_ptr(v9))) - int32('0')
+				goto _53
+			_53:
+				;
+				i = i + 1
+			}
+			if neg != 0 {
+				*(*int32)(__ccgo_ptr(dest)) = -*(*int32)(__ccgo_ptr(dest))
+			}
+			*(*int32)(__ccgo_ptr(dest)) -= adj
+			goto update
+		symbolic_range:
+			;
+			i = int32(2)*range1 - int32(1)
+			for {
+				if !(i >= 0) {
+					break
+				}
+				ex = Xnl_langinfo(tls, min+i)
+				len1 = _strlen(tls, ex)
+				if Xstrncasecmp(tls, s, ex, len1) != 0 {
+					goto _56
+				}
+				s = s + uintptr(len1)
+				*(*int32)(__ccgo_ptr(dest)) = i % range1
+				break
+			_56:
+				;
+				i = i - 1
+			}
+			if i < 0 {
+				r = uintptr(0)
+				goto _1
+			}
+			goto update
+		update:
+			;
+			//FIXME
+		_42:
 		}
-		if i < 0 {
-			return uintptr(0)
-		}
-		goto update
-		goto update
-	update:
-		;
-		//FIXME
-	_41:
-	}
-	if want_century != 0 {
-		(*Ttm)(unsafe.Pointer(tm)).Ftm_year = *(*int32)(__ccgo_ptr(bp + 8))
-		if want_century&int32(2) != 0 {
-			*(*int32)(__ccgo_ptr(tm + 20)) += *(*int32)(__ccgo_ptr(bp + 4))*int32(100) - int32(1900)
-		} else {
-			if (*Ttm)(unsafe.Pointer(tm)).Ftm_year <= int32(68) {
-				*(*int32)(__ccgo_ptr(tm + 20)) += int32(100)
+		if want_century != 0 {
+			(*Ttm)(unsafe.Pointer(tm)).Ftm_year = *(*int32)(__ccgo_ptr(bp + 8))
+			if want_century&int32(2) != 0 {
+				*(*int32)(__ccgo_ptr(tm + 20)) += *(*int32)(__ccgo_ptr(bp + 4))*int32(100) - int32(1900)
+			} else {
+				if (*Ttm)(unsafe.Pointer(tm)).Ftm_year <= int32(68) {
+					*(*int32)(__ccgo_ptr(tm + 20)) += int32(100)
+				}
 			}
 		}
+		r = s
+		goto _1
 	}
-	return s
+_1:
+	return r
 }
 
 func Xtime(tls *TLS, t uintptr) (r Ttime_t) {
@@ -149600,7 +149542,6 @@ func Xnice(tls *TLS, inc int32) (r int32) {
 	} else {
 		return prio
 	}
-	return r
 }
 
 func Xpause(tls *TLS) (r int32) {
